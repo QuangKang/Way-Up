@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 export interface ServerConfig {
+  HOST: string;
   PORT: number;
   CORS_ORIGIN: string | string[];
   ROOM_CODE_LENGTH: number;
@@ -23,6 +24,7 @@ export interface ServerConfig {
 }
 
 export const CONFIG: ServerConfig = {
+  HOST: process.env.HOST || '0.0.0.0',
   PORT: Number(process.env.PORT) || 3001,
   CORS_ORIGIN: process.env.CORS_ORIGIN || '*',
   ROOM_CODE_LENGTH: 4,

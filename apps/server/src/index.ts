@@ -15,10 +15,12 @@ import { registerSocketHandlers } from './socket/socketHandler';
 const app = express();
 const httpServer = http.createServer(app);
 
-// Enable CORS and JSON parsing
+const corsOrigin = CONFIG.CORS_ORIGIN || '*';
+
+// Enable CORS for standalone mobile apps and web tools
 app.use(
   cors({
-    origin: CONFIG.CORS_ORIGIN,
+    origin: corsOrigin,
     methods: ['GET', 'POST']
   })
 );
@@ -26,7 +28,7 @@ app.use(express.json());
 
 const roomManager = RoomManager.getInstance();
 
-// Health check endpoint
+// Health check endpoint (used by Render health checks)
 app.get('/health', (_req: Request, res: Response) => {
   res.status(200).json({
     status: 'ok',
@@ -49,13 +51,13 @@ app.get('/api/rooms', (_req: Request, res: Response) => {
 // Root welcome
 app.get('/', (_req: Request, res: Response) => {
   res.status(200).json({
-    name: 'Vertical Climbing Game Server',
+    name: 'Way Up! Vertical Climbing Game Server',
     status: 'RUNNING',
     port: CONFIG.PORT
   });
 });
 
-// Initialize Socket.io with strict event typing
+// Initialize Socket.IO with wildcard CORS support for standalone APK/iOS clients
 const io = new Server<
   ClientToServerEvents,
   ServerToClientEvents,
@@ -63,7 +65,7 @@ const io = new Server<
   SocketData
 >(httpServer, {
   cors: {
-    origin: CONFIG.CORS_ORIGIN,
+    origin: corsOrigin,
     methods: ['GET', 'POST']
   },
   pingInterval: 10000,
@@ -74,12 +76,15 @@ const io = new Server<
 // Register real-time room handlers
 registerSocketHandlers(io);
 
-// Start server
-httpServer.listen(CONFIG.PORT, () => {
+const listenPort = Number(process.env.PORT) || CONFIG.PORT || 3001;
+const listenHost = CONFIG.HOST || '0.0.0.0';
+
+// Bind explicitly to 0.0.0.0 for cloud container hosts (Render, Railway, Docker)
+httpServer.listen(listenPort, listenHost, () => {
   console.log(`===============================================`);
-  console.log(`Climb Game Server running on port ${CONFIG.PORT}`);
+  console.log(`Way Up! Server listening on http://${listenHost}:${listenPort}`);
   console.log(`WebSocket ready for 2-4 player lobbies`);
-  console.log(`Health endpoint: http://localhost:${CONFIG.PORT}/health`);
+  console.log(`Health endpoint: http://${listenHost}:${listenPort}/health`);
   console.log(`===============================================`);
 });
 

@@ -10,18 +10,18 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0F172A"
+      "backgroundColor": "#09111E"
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.game.verticalclimb"
+      "bundleIdentifier": "com.hcmut.wayup"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0F172A"
+        "backgroundColor": "#09111E"
       },
-      "package": "com.game.verticalclimb"
+      "package": "com.hcmut.wayup"
     },
     "web": {
       "favicon": "./assets/favicon.png"
