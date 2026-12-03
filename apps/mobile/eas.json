@@ -14,7 +14,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_SERVER_URL": "https://REPLACE_WITH_RENDER_URL.onrender.com"
+        "EXPO_PUBLIC_SERVER_URL": "https://way-up.onrender.com"
       }
     },
     "production": {
