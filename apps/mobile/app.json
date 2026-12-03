@@ -29,6 +29,11 @@
     "plugins": [
       "expo-sqlite",
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "6ef53575-c3bd-463f-a8ba-8595510d660e"
+      }
+    }
   }
 }
