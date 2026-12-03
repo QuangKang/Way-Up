@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LocalRecord } from '@climb/shared';
 import { getBestLocalRecords } from '../db/scoreService';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -13,30 +13,42 @@ export const OfflineRecordsView: React.FC<OfflineRecordsViewProps> = ({
 }) => {
   const { t } = useLanguage();
   const [records, setRecords] = useState<LocalRecord[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const fetchRecords = useCallback(async () => {
+    try {
+      setLoading(true);
+      setLoadError(null);
+      const data = await getBestLocalRecords(8);
+      setRecords(data);
+    } catch (e) {
+      console.warn('Failed loading local records:', e);
+      setLoadError(t.recordsLoadError);
+    } finally {
+      setLoading(false);
+    }
+  }, [t.recordsLoadError]);
 
   useEffect(() => {
-    let active = true;
-    async function loadRecords() {
-      try {
-        setLoading(true);
-        const data = await getBestLocalRecords(8);
-        if (active) {
-          setRecords(data);
-        }
-      } catch (e) {
-        console.warn('Failed loading local records:', e);
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }
-    void loadRecords();
-    return () => {
-      active = false;
-    };
-  }, [playerId]);
+    void fetchRecords();
+  }, [fetchRecords, playerId]);
+
+  if (loadError) {
+    return (
+      <View style={styles.emptyContainer}>
+        <Text style={styles.errorText}>{loadError}</Text>
+        <Pressable
+          style={styles.retryBtn}
+          onPress={() => {
+            void fetchRecords();
+          }}
+        >
+          <Text style={styles.retryBtnText}>{t.recordsRetryBtn}</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   if (records.length === 0) {
     return (
@@ -47,7 +59,7 @@ export const OfflineRecordsView: React.FC<OfflineRecordsViewProps> = ({
         <Text style={styles.emptyText}>
           {loading ? t.recordsLoading : t.recordsEmptyTitle}
         </Text>
-        <Text style={styles.emptySub}>{t.recordsEmptySub}</Text>
+        {!loading && <Text style={styles.emptySub}>{t.recordsEmptySub}</Text>}
       </View>
     );
   }
@@ -136,6 +148,24 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 18,
     paddingHorizontal: 14
+  },
+  errorText: {
+    color: '#FCA5A5',
+    fontSize: 13,
+    fontWeight: '700',
+    textAlign: 'center',
+    marginBottom: 12
+  },
+  retryBtn: {
+    backgroundColor: '#0284C7',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8
+  },
+  retryBtnText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '800'
   },
   recordList: {
     gap: 8

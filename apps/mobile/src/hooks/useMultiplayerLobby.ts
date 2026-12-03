@@ -122,8 +122,11 @@ export function useMultiplayerLobby({
     const socket: TypedSocket = io(serverUrl, {
       autoConnect: true,
       transports: ['websocket', 'polling'],
-      reconnectionAttempts: 5,
-      reconnectionDelay: 1000
+      reconnection: true,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 1500,
+      reconnectionDelayMax: 5000,
+      timeout: 20000
     });
 
     socketRef.current = socket;
@@ -131,6 +134,10 @@ export function useMultiplayerLobby({
 
     socket.on('connect', () => {
       setConnectionState('CONNECTED');
+    });
+
+    socket.on('connect_error', () => {
+      setConnectionState((prev) => (prev === 'IN_ROOM' ? 'DISCONNECTED' : 'DISCONNECTED'));
     });
 
     socket.on('disconnect', () => {

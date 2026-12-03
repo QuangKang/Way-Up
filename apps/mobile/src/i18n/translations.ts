@@ -64,6 +64,8 @@ export interface TranslationStrings {
   recordsKicker: string;
   recordsTitle: string;
   recordsLoading: string;
+  recordsLoadError: string;
+  recordsRetryBtn: string;
   recordsEmptyTitle: string;
   recordsEmptySub: string;
   recordsTimePrefix: string;
@@ -218,6 +220,8 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
     recordsKicker: 'SUMMIT LOGBOOK',
     recordsTitle: 'Personal Best Ascents',
     recordsLoading: 'Loading summit records...',
+    recordsLoadError: 'Could not load local SQLite records.',
+    recordsRetryBtn: 'Retry',
     recordsEmptyTitle: 'No ascents recorded yet',
     recordsEmptySub:
       'Complete an Online or Offline climb to log your fastest summit times!',
@@ -380,6 +384,8 @@ export const TRANSLATIONS: Record<AppLanguage, TranslationStrings> = {
     recordsKicker: 'SỔ VÀNG ĐỈNH NÚI',
     recordsTitle: 'Kỷ lục cá nhân',
     recordsLoading: 'Đang tải kỷ lục...',
+    recordsLoadError: 'Không thể đọc dữ liệu kỷ lục cục bộ.',
+    recordsRetryBtn: 'Thử lại',
     recordsEmptyTitle: 'Chưa có kỷ lục nào',
     recordsEmptySub:
       'Hoàn thành một chặng Chơi Mạng hoặc Chơi Đơn để lưu thành tích leo đỉnh nhanh nhất!',
