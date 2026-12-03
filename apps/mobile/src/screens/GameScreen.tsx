@@ -353,9 +353,23 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const { t } = useLanguage();
   const isOffline = mode === 'OFFLINE';
 
+  const settingEnableBoulders = roomState.settings?.enableBoulders;
+  const settingEnableIce = roomState.settings?.enableIce;
+  const settingTimeLimitSec = roomState.settings?.timeLimitSec;
+
   const activeSettings = useMemo(
-    () => sanitizeMatchSettings(roomState.settings, DEFAULT_MATCH_SETTINGS),
-    [roomState.settings]
+    () =>
+      sanitizeMatchSettings(
+        {
+          enableBoulders:
+            settingEnableBoulders ?? DEFAULT_MATCH_SETTINGS.enableBoulders,
+          enableIce: settingEnableIce ?? DEFAULT_MATCH_SETTINGS.enableIce,
+          timeLimitSec:
+            settingTimeLimitSec ?? DEFAULT_MATCH_SETTINGS.timeLimitSec
+        },
+        DEFAULT_MATCH_SETTINGS
+      ),
+    [settingEnableBoulders, settingEnableIce, settingTimeLimitSec]
   );
 
   const windowDims = Dimensions.get('window');
@@ -413,6 +427,8 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const onSendMoveRef = useRef(onSendMove);
   const onOfflineFinishRef = useRef(onOfflineFinish);
   const roomStateRef = useRef(roomState);
+  const livePlayersRef = useRef(livePlayers);
+  const stepsRef = useRef<ClimbStep[]>(steps);
   const tRef = useRef(t);
   const matchStartLocalMsRef = useRef<number>(Date.now());
   const elapsedMsRef = useRef<number>(0);
@@ -435,6 +451,14 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   useEffect(() => {
     roomStateRef.current = roomState;
   }, [roomState]);
+
+  useEffect(() => {
+    livePlayersRef.current = livePlayers;
+  }, [livePlayers]);
+
+  useEffect(() => {
+    stepsRef.current = steps;
+  }, [steps]);
 
   useEffect(() => {
     tRef.current = t;
@@ -540,9 +564,9 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     [playerId, selfColor, selfNickname, steps]
   );
 
-  // Reset match state cleanly on new match / rematch seed
+  // Reset match state cleanly strictly on new match / rematch identity
   useEffect(() => {
-    const startStep = steps[0];
+    const startStep = stepsRef.current[0];
     gameRef.current = {
       stepIndex: 0,
       visualX: startStep?.x ?? 0.5,
@@ -597,7 +621,14 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       offlineBotsRef.current = [];
       rivalGhostsRef.current.clear();
     }
-  }, [botDifficulty, isOffline, playerId, roomState.seed, steps]);
+  }, [
+    botDifficulty,
+    isOffline,
+    playerId,
+    roomState.code,
+    roomState.seed,
+    roomState.startedAt
+  ]);
 
   // Sync incoming 20Hz `match:state` rival positions in Online mode
   useEffect(() => {
@@ -903,6 +934,27 @@ export const GameScreen: React.FC<GameScreenProps> = ({
         pendingMoveRef.current = null;
         lastEmitMsRef.current = nowWallMs;
         onSendMoveRef.current(pending);
+      } else if (
+        !isOffline &&
+        g.status === 'FINISHED' &&
+        nowWallMs - lastEmitMsRef.current >= 300
+      ) {
+        const serverAckedFinish =
+          livePlayersRef.current.some(
+            (lp) => lp.id === playerId && lp.status === 'FINISHED'
+          ) ||
+          roomStateRef.current.players.some(
+            (rp) => rp.id === playerId && rp.status === 'FINISHED'
+          );
+        if (!serverAckedFinish) {
+          lastEmitMsRef.current = nowWallMs;
+          onSendMoveRef.current({
+            x: Math.round(WORLD_WIDTH * 0.5 * 10) / 10,
+            height: roomStateRef.current.targetHeight,
+            action: 'IDLE',
+            status: 'FINISHED'
+          });
+        }
       }
 
       if (g.lockTimer > 0) {

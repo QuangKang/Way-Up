@@ -58,7 +58,14 @@ export async function saveLocalRecord(input: SaveRecordInput): Promise<LocalReco
 export async function getBestLocalRecords(limit = 10): Promise<LocalRecord[]> {
   const db = await getDatabase();
   const rows = await db.getAllAsync<LocalRecordRow>(
-    'SELECT * FROM local_records ORDER BY score DESC, height DESC LIMIT ?;',
+    `SELECT * FROM local_records
+     ORDER BY
+       score DESC,
+       height DESC,
+       CASE WHEN duration_ms IS NULL OR duration_ms <= 0 THEN 1 ELSE 0 END ASC,
+       duration_ms ASC,
+       recorded_at DESC
+     LIMIT ?;`,
     [limit]
   );
 

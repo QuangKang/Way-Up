@@ -20,7 +20,7 @@ export const OfflineRecordsView: React.FC<OfflineRecordsViewProps> = ({
     try {
       setLoading(true);
       setLoadError(null);
-      const data = await getBestLocalRecords(8);
+      const data = await getBestLocalRecords(10);
       setRecords(data);
     } catch (e) {
       console.warn('Failed loading local records:', e);
@@ -72,7 +72,10 @@ export const OfflineRecordsView: React.FC<OfflineRecordsViewProps> = ({
           rec.durationMs > 0 ? `${(rec.durationMs / 1000).toFixed(2)}s` : '—';
 
         return (
-          <View key={rec.id} style={styles.recordItem}>
+          <View
+            key={rec.id}
+            style={[styles.recordItem, rank === 1 && styles.recordItemTop]}
+          >
             <View
               style={[
                 styles.rankBadge,
@@ -178,6 +181,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#1D314F'
+  },
+  recordItemTop: {
+    borderColor: '#EAB308',
+    backgroundColor: '#101C33'
   },
   rankBadge: {
     width: 34,

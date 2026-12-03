@@ -99,9 +99,11 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
 
     const runDurationMs =
       selfEntry.finishTimeMs ??
-      matchResult?.durationMs ??
-      (roomState.startedAt && roomState.finishedAt
-        ? Math.max(0, roomState.finishedAt - roomState.startedAt)
+      (selfEntry.height >= roomState.targetHeight
+        ? matchResult?.durationMs ??
+          (roomState.startedAt && roomState.finishedAt
+            ? Math.max(1, roomState.finishedAt - roomState.startedAt)
+            : 0)
         : 0);
 
     void saveLocalRecord({

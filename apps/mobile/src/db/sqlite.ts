@@ -48,6 +48,7 @@ export async function getDatabase(): Promise<SQLite.SQLiteDatabase> {
     );
 
     CREATE INDEX IF NOT EXISTS idx_records_score ON local_records(score DESC);
+    CREATE INDEX IF NOT EXISTS idx_records_leaderboard ON local_records(score DESC, height DESC, duration_ms ASC, recorded_at DESC);
     CREATE INDEX IF NOT EXISTS idx_records_sync ON local_records(sync_status);
   `);
 

@@ -345,7 +345,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             </View>
 
             <ScrollView showsVerticalScrollIndicator={false}>
-              <OfflineRecordsView playerId={playerId} />
+              {showRecordsModal && <OfflineRecordsView playerId={playerId} />}
             </ScrollView>
           </View>
         </View>
