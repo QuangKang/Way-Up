@@ -1,115 +1,195 @@
-<mxfile host="Electron" modified="2026-11-19T02:40:00.000Z" agent="Antigravity" version="21.6.8" type="device">
+<mxfile host="Electron" modified="2026-12-13T18:45:00.000Z" agent="Antigravity" version="21.6.8" type="device">
   <diagram id="use-case-diagram" name="Use Case Diagram">
-    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#F8FAFC" math="0" shadow="0">
+    <mxGraphModel dx="1560" dy="920" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="920" background="#FFFFFF" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
-        <!-- Title -->
-        <mxCell id="title" value="&lt;b&gt;UML USE CASE DIAGRAM: VERTICAL CLIMBING MOBILE GAME&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="280" y="25" width="600" height="35" as="geometry" />
+        <!-- Title & Subtitle -->
+        <mxCell id="title" value="&lt;b&gt;UML USE CASE DIAGRAM — WAY UP!&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="260" y="18" width="1100" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="2–4 Player Real-Time Online Multiplayer &amp;amp; 100% Offline AI Bot Alpine Climbing Mobile Game (&lt;b&gt;@climb/mobile&lt;/b&gt;, &lt;b&gt;@climb/server&lt;/b&gt;, &lt;b&gt;@climb/shared&lt;/b&gt;)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#475569;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="260" y="46" width="1100" height="22" as="geometry" />
         </mxCell>
 
         <!-- System Boundary -->
-        <mxCell id="boundary" value="&lt;b&gt;System Boundary: Vertical Climbing Mobile Game&lt;/b&gt;" style="shape=rect;html=1;verticalAlign=top;fontStyle=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#475569;strokeWidth=2;dashed=0;rounded=8;fontSize=14;fontColor=#334155;spacingTop=12;" vertex="1" parent="1">
-          <mxGeometry x="260" y="75" width="760" height="700" as="geometry" />
+        <mxCell id="boundary" value="&lt;b&gt;System Boundary: Way Up! Mobile Client &amp;amp; Authoritative Multiplayer Backend&lt;/b&gt;" style="shape=rect;html=1;verticalAlign=top;fontStyle=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#475569;strokeWidth=2;dashed=0;rounded=10;fontSize=14;fontColor=#1E293B;spacingTop=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="250" y="80" width="1270" height="800" as="geometry" />
         </mxCell>
 
         <!-- Primary Actor: Player -->
-        <mxCell id="actor_player" value="&lt;b&gt;Player&lt;/b&gt;&lt;br&gt;(Mobile User)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E2E8F0;strokeColor=#1E293B;strokeWidth=2;fontFamily=Helvetica;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
-          <mxGeometry x="90" y="360" width="55" height="100" as="geometry" />
+        <mxCell id="actor_player" value="&lt;b&gt;Player&lt;/b&gt;&lt;br&gt;(Mobile Climber)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#E2E8F0;strokeColor=#1E293B;strokeWidth=2;fontFamily=Helvetica;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="85" y="430" width="60" height="110" as="geometry" />
         </mxCell>
 
         <!-- UC-01: Manage Guest Identity -->
-        <mxCell id="uc_01" value="&lt;b&gt;Manage Guest Identity&lt;/b&gt;&lt;br&gt;(UC-01)&lt;br&gt;&lt;font color=&quot;#64748B&quot; style=&quot;font-size:10px;&quot;&gt;UUIDv4 Local Auth&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=2;fontSize=12;fontFamily=Helvetica;fontColor=#1E3A8A;" vertex="1" parent="1">
-          <mxGeometry x="320" y="120" width="180" height="70" as="geometry" />
+        <mxCell id="uc_01" value="&lt;b&gt;Manage Guest Identity&lt;/b&gt;&lt;br&gt;(UC-01)&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:10.5px;&quot;&gt;UUIDv4 &amp;amp; Editable Nickname (1–20 chars)&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;fontSize=12;fontFamily=Helvetica;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="315" y="116" width="340" height="82" as="geometry" />
         </mxCell>
 
         <!-- UC-02A: Create Room -->
-        <mxCell id="uc_02a" value="&lt;b&gt;Create Room&lt;/b&gt;&lt;br&gt;(UC-02)&lt;br&gt;&lt;font color=&quot;#64748B&quot; style=&quot;font-size:10px;&quot;&gt;Generate 4-Char Code&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=2;fontSize=12;fontFamily=Helvetica;fontColor=#1E3A8A;" vertex="1" parent="1">
-          <mxGeometry x="320" y="240" width="180" height="70" as="geometry" />
+        <mxCell id="uc_02a" value="&lt;b&gt;Create Online Room&lt;/b&gt;&lt;br&gt;(UC-02A)&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:10.5px;&quot;&gt;4-Char Code (A–Z, 2–9) &amp;amp; Host Authority&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;fontSize=12;fontFamily=Helvetica;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="315" y="220" width="340" height="82" as="geometry" />
         </mxCell>
 
         <!-- UC-02B: Join Room -->
-        <mxCell id="uc_02b" value="&lt;b&gt;Join Room&lt;/b&gt;&lt;br&gt;(UC-02)&lt;br&gt;&lt;font color=&quot;#64748B&quot; style=&quot;font-size:10px;&quot;&gt;2-4 Player Lobby Roster&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=2;fontSize=12;fontFamily=Helvetica;fontColor=#1E3A8A;" vertex="1" parent="1">
-          <mxGeometry x="320" y="340" width="180" height="70" as="geometry" />
+        <mxCell id="uc_02b" value="&lt;b&gt;Join Online Room&lt;/b&gt;&lt;br&gt;(UC-02B)&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:10.5px;&quot;&gt;2–4 Climber Waiting Room &amp;amp; Ready Toggle&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;fontSize=12;fontFamily=Helvetica;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="315" y="324" width="340" height="82" as="geometry" />
         </mxCell>
 
-        <!-- UC-03: Play Multiplayer -->
-        <mxCell id="uc_03" value="&lt;b&gt;Play Multiplayer&lt;/b&gt;&lt;br&gt;(UC-03)&lt;br&gt;&lt;font color=&quot;#64748B&quot; style=&quot;font-size:10px;&quot;&gt;Real-time Vertical Climbing&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=2;fontSize=12;fontFamily=Helvetica;fontColor=#1E3A8A;" vertex="1" parent="1">
-          <mxGeometry x="320" y="470" width="190" height="75" as="geometry" />
+        <!-- UC-03: Play Online Multiplayer -->
+        <mxCell id="uc_03" value="&lt;b&gt;Play Online Multiplayer&lt;/b&gt;&lt;br&gt;(UC-03)&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:10.5px;&quot;&gt;500m Real-Time Race, 20Hz Ghosts &amp;amp; Rematch&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;fontSize=12;fontFamily=Helvetica;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="315" y="430" width="340" height="86" as="geometry" />
         </mxCell>
 
-        <!-- UC-04: Play Solo Offline -->
-        <mxCell id="uc_04" value="&lt;b&gt;Play Solo Offline&lt;/b&gt;&lt;br&gt;(UC-04)&lt;br&gt;&lt;font color=&quot;#64748B&quot; style=&quot;font-size:10px;&quot;&gt;Single Player Practice&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=2;fontSize=12;fontFamily=Helvetica;fontColor=#1E3A8A;" vertex="1" parent="1">
-          <mxGeometry x="320" y="590" width="180" height="70" as="geometry" />
+        <!-- UC-04: Play Offline vs AI Bots -->
+        <mxCell id="uc_04" value="&lt;b&gt;Play Offline Race vs. 3 AI Bots&lt;/b&gt;&lt;br&gt;(UC-04)&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:10.5px;&quot;&gt;FrostBot, CragHopper, PeakRunner (Easy/Med/Hard)&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;fontSize=12;fontFamily=Helvetica;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="315" y="540" width="350" height="88" as="geometry" />
         </mxCell>
 
-        <!-- UC-05: View Results -->
-        <mxCell id="uc_05" value="&lt;b&gt;View Results &amp;amp; Records&lt;/b&gt;&lt;br&gt;(UC-05)&lt;br&gt;&lt;font color=&quot;#64748B&quot; style=&quot;font-size:10px;&quot;&gt;Ranks, Scores &amp;amp; History&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=2;fontSize=12;fontFamily=Helvetica;fontColor=#1E3A8A;" vertex="1" parent="1">
-          <mxGeometry x="320" y="685" width="190" height="70" as="geometry" />
+        <!-- UC-05: View Results & Summit Logbook -->
+        <mxCell id="uc_05" value="&lt;b&gt;View Results &amp;amp; Summit Logbook&lt;/b&gt;&lt;br&gt;(UC-05)&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:10.5px;&quot;&gt;1st–4th Climb Times &amp;amp; Top-10 Personal Bests&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;fontSize=12;fontFamily=Helvetica;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="315" y="652" width="340" height="82" as="geometry" />
         </mxCell>
 
-        <!-- Included Use Cases (Subsystems) -->
-        <mxCell id="inc_seed" value="&lt;b&gt;Sync PRNG Seed&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748B&quot; style=&quot;font-size:10px;&quot;&gt;32-bit Mulberry32&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontSize=11;fontFamily=Helvetica;fontColor=#78350F;" vertex="1" parent="1">
-          <mxGeometry x="720" y="415" width="170" height="65" as="geometry" />
+        <!-- UC-06: Customize Climber, Match Rules & Settings -->
+        <mxCell id="uc_06" value="&lt;b&gt;Customize Climber, Match Rules &amp;amp; Settings&lt;/b&gt;&lt;br&gt;(UC-06)&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:10.5px;&quot;&gt;7 Colors, Boulders/Ice/Timer (1–5m), EN/VI, Sound/Haptics&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;fontSize=12;fontFamily=Helvetica;fontColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="315" y="756" width="365" height="94" as="geometry" />
         </mxCell>
 
-        <mxCell id="inc_validate" value="&lt;b&gt;Validate Tap Input&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748B&quot; style=&quot;font-size:10px;&quot;&gt;Left/Right Tap &amp;amp; 0.5s Stun&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontSize=11;fontFamily=Helvetica;fontColor=#78350F;" vertex="1" parent="1">
-          <mxGeometry x="720" y="525" width="170" height="65" as="geometry" />
+        <!-- Included Subsystem Use Cases (Right Column) -->
+        <mxCell id="inc_seed" value="&lt;b&gt;Generate Deterministic 500m Mountain&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#78350F&quot; style=&quot;font-size:10.5px;&quot;&gt;32-bit Mulberry32 Seed + generateMountainSteps()&lt;br&gt;(50 Steps, 3 Biomes, Opposite-Lane Safe-Anchor Rules)&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontSize=11.5;fontFamily=Helvetica;fontColor=#78350F;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="330" width="410" height="94" as="geometry" />
         </mxCell>
 
-        <mxCell id="inc_offline_rec" value="&lt;b&gt;Record Offline Score&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748B&quot; style=&quot;font-size:10px;&quot;&gt;local_records (SQLite)&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontSize=11;fontFamily=Helvetica;fontColor=#78350F;" vertex="1" parent="1">
-          <mxGeometry x="720" y="650" width="170" height="65" as="geometry" />
+        <mxCell id="inc_validate" value="&lt;b&gt;Validate 2-Lane Climb &amp;amp; Hazard Physics&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#78350F&quot; style=&quot;font-size:10.5px;&quot;&gt;+10m Tap (+100 pts) &amp;bull; -20m Wrong Tap / 0.75s Ice Slip (0.30s Lock)&lt;br&gt;-30m Boulder Hit (0.45s Stun + 1.05s Invuln) &amp;bull; Token-Bucket Anti-Cheat&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontSize=11.5;fontFamily=Helvetica;fontColor=#78350F;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="465" width="410" height="98" as="geometry" />
+        </mxCell>
+
+        <mxCell id="inc_save_rec" value="&lt;b&gt;Save Personal Ascent Record&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#78350F&quot; style=&quot;font-size:10.5px;&quot;&gt;Single-Save Deduplicated local_records (Expo SQLite WAL)&lt;br&gt;Indexed Leaderboard Sort (Score, Height, Climb Time)&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontSize=11.5;fontFamily=Helvetica;fontColor=#78350F;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="610" width="410" height="94" as="geometry" />
+        </mxCell>
+
+        <mxCell id="inc_prefs" value="&lt;b&gt;Persist Preferences &amp;amp; Sync Lobby Rules&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#78350F&quot; style=&quot;font-size:10.5px;&quot;&gt;user_preferences (SQLite) &amp;amp; How-To-Play Guide&lt;br&gt;Online Unique player:select_color &amp;amp; Host room:update_settings&lt;/font&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontSize=11.5;fontFamily=Helvetica;fontColor=#78350F;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="756" width="410" height="94" as="geometry" />
         </mxCell>
 
         <!-- Actor Associations -->
-        <mxCell id="edge_actor_01" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeWidth=1.5;strokeColor=#1E293B;" edge="1" source="actor_player" target="uc_01" parent="1">
+        <mxCell id="edge_actor_01" style="edgeStyle=none;html=1;endArrow=none;strokeWidth=1.6;strokeColor=#1E293B;entryX=0;entryY=0.5;" edge="1" source="actor_player" target="uc_01" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_actor_02a" style="edgeStyle=none;html=1;endArrow=none;strokeWidth=1.6;strokeColor=#1E293B;entryX=0;entryY=0.5;" edge="1" source="actor_player" target="uc_02a" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_actor_02b" style="edgeStyle=none;html=1;endArrow=none;strokeWidth=1.6;strokeColor=#1E293B;entryX=0;entryY=0.5;" edge="1" source="actor_player" target="uc_02b" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_actor_03" style="edgeStyle=none;html=1;endArrow=none;strokeWidth=1.6;strokeColor=#1E293B;entryX=0;entryY=0.5;" edge="1" source="actor_player" target="uc_03" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_actor_04" style="edgeStyle=none;html=1;endArrow=none;strokeWidth=1.6;strokeColor=#1E293B;entryX=0;entryY=0.5;" edge="1" source="actor_player" target="uc_04" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_actor_05" style="edgeStyle=none;html=1;endArrow=none;strokeWidth=1.6;strokeColor=#1E293B;entryX=0;entryY=0.5;" edge="1" source="actor_player" target="uc_05" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_actor_06" style="edgeStyle=none;html=1;endArrow=none;strokeWidth=1.6;strokeColor=#1E293B;entryX=0;entryY=0.5;" edge="1" source="actor_player" target="uc_06" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="edge_actor_02a" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeWidth=1.5;strokeColor=#1E293B;" edge="1" source="actor_player" target="uc_02a" parent="1">
-          <mxGeometry relative="1" as="geometry" />
+        <!-- <<include>> Relationships: Room Create/Join -> Guest Identity -->
+        <mxCell id="rel_inc_auth_create" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=6;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#2563EB;fontSize=10.5;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" edge="1" source="uc_02a" target="uc_01" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="735" y="261" />
+              <mxPoint x="735" y="157" />
+            </Array>
+          </mxGeometry>
         </mxCell>
 
-        <mxCell id="edge_actor_02b" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeWidth=1.5;strokeColor=#1E293B;" edge="1" source="actor_player" target="uc_02b" parent="1">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="rel_inc_auth_join" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=6;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#2563EB;fontSize=10.5;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1;exitY=0.5;entryX=0.96;entryY=0.72;" edge="1" source="uc_02b" target="uc_01" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="805" y="365" />
+              <mxPoint x="805" y="175" />
+            </Array>
+          </mxGeometry>
         </mxCell>
 
-        <mxCell id="edge_actor_03" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeWidth=1.5;strokeColor=#1E293B;" edge="1" source="actor_player" target="uc_03" parent="1">
-          <mxGeometry relative="1" as="geometry" />
+        <!-- <<include>> Relationships: Every label anchored to its own distinct horizontal outgoing segment -->
+        <mxCell id="rel_inc_seed_mp" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=6;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#B45309;fontSize=10.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.97;exitY=0.26;entryX=0.01;entryY=0.38;" edge="1" source="uc_03" target="inc_seed" parent="1">
+          <mxGeometry x="-0.55" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="860" y="452" />
+              <mxPoint x="860" y="366" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
         </mxCell>
 
-        <mxCell id="edge_actor_04" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeWidth=1.5;strokeColor=#1E293B;" edge="1" source="actor_player" target="uc_04" parent="1">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="rel_inc_seed_offline" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=6;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#B45309;fontSize=10.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.97;exitY=0.26;entryX=0.01;entryY=0.62;" edge="1" source="uc_04" target="inc_seed" parent="1">
+          <mxGeometry x="-0.62" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="900" y="563" />
+              <mxPoint x="900" y="388" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
         </mxCell>
 
-        <mxCell id="edge_actor_05" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=none;strokeWidth=1.5;strokeColor=#1E293B;" edge="1" source="actor_player" target="uc_05" parent="1">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="rel_inc_val_mp" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=6;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#B45309;fontSize=10.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1;exitY=0.5;entryX=0.01;entryY=0.38;" edge="1" source="uc_03" target="inc_validate" parent="1">
+          <mxGeometry x="-0.42" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="940" y="473" />
+              <mxPoint x="940" y="502" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
         </mxCell>
 
-        <!-- <<include>> Relationships -->
-        <mxCell id="rel_inc_seed" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#B45309;fontSize=11;fontColor=#B45309;labelBackgroundColor=#FFFFFF;" edge="1" source="uc_03" target="inc_seed" parent="1">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="rel_inc_val_offline" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=6;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#B45309;fontSize=10.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1;exitY=0.5;entryX=0.01;entryY=0.62;" edge="1" source="uc_04" target="inc_validate" parent="1">
+          <mxGeometry x="-0.42" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="940" y="584" />
+              <mxPoint x="940" y="526" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
         </mxCell>
 
-        <mxCell id="rel_inc_val_mp" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#B45309;fontSize=11;fontColor=#B45309;labelBackgroundColor=#FFFFFF;" edge="1" source="uc_03" target="inc_validate" parent="1">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="rel_inc_rec_mp" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=6;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#15803D;fontSize=10.5;fontColor=#15803D;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.97;exitY=0.74;entryX=0.01;entryY=0.36;" edge="1" source="uc_03" target="inc_save_rec" parent="1">
+          <mxGeometry x="-0.58" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="985" y="494" />
+              <mxPoint x="985" y="644" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
         </mxCell>
 
-        <mxCell id="rel_inc_val_solo" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#B45309;fontSize=11;fontColor=#B45309;labelBackgroundColor=#FFFFFF;" edge="1" source="uc_04" target="inc_validate" parent="1">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="rel_inc_rec_offline" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=6;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#15803D;fontSize=10.5;fontColor=#15803D;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.97;exitY=0.74;entryX=0;entryY=0.5;" edge="1" source="uc_04" target="inc_save_rec" parent="1">
+          <mxGeometry x="-0.42" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1020" y="605" />
+              <mxPoint x="1020" y="657" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
         </mxCell>
 
-        <mxCell id="rel_inc_rec_solo" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#B45309;fontSize=11;fontColor=#B45309;labelBackgroundColor=#FFFFFF;" edge="1" source="uc_04" target="inc_offline_rec" parent="1">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="rel_inc_rec_view" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=6;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#15803D;fontSize=10.5;fontColor=#15803D;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1;exitY=0.5;entryX=0.01;entryY=0.68;" edge="1" source="uc_05" target="inc_save_rec" parent="1">
+          <mxGeometry x="-0.3" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="985" y="693" />
+              <mxPoint x="985" y="674" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
         </mxCell>
 
-        <mxCell id="rel_inc_auth_create" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#2563EB;fontSize=11;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;" edge="1" source="uc_02a" target="uc_01" parent="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <mxCell id="rel_inc_auth_join" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#2563EB;fontSize=11;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;" edge="1" source="uc_02b" target="uc_01" parent="1">
+        <!-- <<include>> Relationship: UC-06 -> Persist Preferences & Sync Lobby Rules -->
+        <mxCell id="rel_inc_prefs" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=6;html=1;dashed=1;endArrow=open;endFill=0;strokeWidth=1.5;strokeColor=#0284C7;fontSize=10.5;fontColor=#0369A1;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="uc_06" target="inc_prefs" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 

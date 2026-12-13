@@ -29,20 +29,23 @@ The repository is structured as a strict TypeScript **npm workspaces** monorepo 
 │   ├── server/                 # (@climb/server) Authoritative Node.js + Express + Socket.IO backend
 │   │   ├── src/rooms/          # In-memory RoomManager (4-char codes) & Room state/anti-cheat engine
 │   │   ├── src/socket/         # Typed Socket.IO handlers (unique colors, host settings, 20Hz sync)
+│   │   ├── src/config.ts       # Server configuration, room-code charset & token-bucket anti-cheat caps
 │   │   ├── src/index.ts        # HTTP (/health, /api/rooms) + WebSocket server bound to 0.0.0.0:$PORT
 │   │   └── test/               # 29 unit tests (lobby rules, fake-clock countdown, anti-cheat, rankings)
 │   │
 │   └── mobile/                 # (@climb/mobile) Expo SDK 58 / React Native 0.88 client (Android & iOS)
 │       ├── src/components/     # Snow-capped hold artwork, HowToPlay, OfflineSetup, Settings & Logbook
 │       ├── src/db/             # expo-sqlite WAL persistence (device_identity, local_records, user_preferences)
+│       ├── src/haptics/        # Preference-gated expo-haptics feedback service (hapticsService.ts)
 │       ├── src/hooks/          # useMultiplayerLobby (Socket.IO lifecycle & cold-start auto-recovery)
 │       ├── src/i18n/           # Bilingual localization (English & Tiếng Việt)
 │       ├── src/screens/        # LobbyScreen, WaitingRoomScreen, 60fps GameScreen & ResultsScreen
-│       ├── app.json            # Expo configuration (package: com.hcmut.wayup)
-│       └── eas.json            # Expo EAS Build profiles (standalone Android .apk preview build)
+│       ├── src/services/       # Tactile & sound cue dispatcher (soundService.ts)
+│       ├── app.json            # Expo config (com.hcmut.wayup, runtimeVersion & EAS Update u.expo.dev URL)
+│       └── eas.json            # Expo EAS Build (Android .apk preview) & EAS Update channels
 │
 └── docs/
-    ├── diagrams/               # UML Use Case, Sequence & ERD (.drawio)
+    ├── diagrams/               # Architecture/Deployment, Use Case, State Machine, Sequence & ERD (.drawio)
     ├── testing/                # 46 Black-Box test cases & multi-client Socket.IO test runner
     ├── A02_CHANGE_LOG.md       # A01 compliance checklist & spec change log
     ├── A02_TEST_REPORT.md      # Unit, cloud latency, security & manual test report
@@ -55,9 +58,10 @@ The repository is structured as a strict TypeScript **npm workspaces** monorepo 
 
 - **Node.js**: `v20.x LTS` or `v22.x LTS` (tested on `v22.22.2`)
 - **npm**: `v10+` (bundled with Node.js)
-- **Mobile Testing (choose either)**:
-  - **Prebuilt Android `.apk`** on any Android 8.0+ device *(no Expo CLI or local server needed)*, **OR**
-  - **Expo Go (SDK 58)** on a physical Android/iOS phone on the same Wi-Fi network (or pointing to Render).
+- **Mobile Testing (choose any)**:
+  - **Prebuilt Android `.apk`** via **EAS Build** on any Android 8.0+ device *(no Expo CLI or local server needed)*,
+  - **iOS / Android Expo Go (SDK 58)** via **EAS Update (`expo-updates`)** cloud OTA preview bundle pointing to Render, **OR**
+  - **Expo Go (SDK 58)** over local Metro (`npx expo start`) on the same Wi-Fi network (or pointing to Render).
 
 ---
 
@@ -134,7 +138,11 @@ npx expo start -c
 
 ---
 
-## 📱 Installing & Testing the Prebuilt Android `.apk`
+## 📱 Mobile Packaging & Cloud Delivery (EAS Build `.apk` & EAS Update OTA)
+
+Both standalone Android builds and cloud OTA bundles connect directly to the live Render backend (**`https://way-up.onrender.com`**, health wake-up at [`https://way-up.onrender.com/health`](https://way-up.onrender.com/health)):
+
+### 1. Installing & Testing the Prebuilt Android `.apk` (EAS Build)
 
 The standalone Android `.apk` (`com.hcmut.wayup`) is preconfigured (`apps/mobile/eas.json` `preview` profile) with `EXPO_PUBLIC_SERVER_URL=https://way-up.onrender.com`:
 
@@ -144,12 +152,24 @@ The standalone Android `.apk` (`com.hcmut.wayup`) is preconfigured (`apps/mobile
    - **Offline Play**: Tap **OFFLINE**, customize your climber color, AI difficulty (`Easy` / `Medium` / `Hard`), hazards, and time limit, and play immediately—even in Airplane Mode.
    - **Online Multiplayer**: Open [`https://way-up.onrender.com/health`](https://way-up.onrender.com/health) once to wake the cloud server if idle, wait for the top-right badge to show **`ONLINE`**, then tap **ONLINE → Create Room** on Phone 1 and **ONLINE → Join Room** (4-char code) on Phone 2–4.
 
-### Rebuilding the `.apk` via Expo EAS Build (Optional)
+#### Rebuilding the `.apk` via Expo EAS Build (Optional)
 ```bash
 cd apps/mobile
 npx eas-cli build --platform android --profile preview
 ```
 *(During cloud builds, `"eas-build-post-install"` in `apps/mobile/package.json` automatically compiles `@climb/shared` before Metro bundles the app.)*
+
+### 2. Testing on iOS via EAS Update (`expo-updates` + Expo Go)
+
+For iOS devices (where standalone `.ipa` distribution requires a paid Apple Developer membership), `@climb/mobile` is configured with **EAS Update (`expo-updates`)** (`apps/mobile/app.json` `updates.url`: `https://u.expo.dev/6ef53575-c3bd-463f-a8ba-8595510d660e`, `runtimeVersion` policy: `"appVersion"`, and `apps/mobile/eas.json` `development` / `preview` / `production` channels):
+
+1. Install **Expo Go (SDK 58)** from the iOS App Store and scan the published EAS Update preview QR code / link to load the cloud-hosted JS & asset bundle directly—no local laptop or Metro server required, with full cross-platform multiplayer against Android `.apk` players on `https://way-up.onrender.com`.
+2. **Publishing a new OTA bundle to the `preview` channel (Optional)**:
+   ```bash
+   npm run build:shared
+   cd apps/mobile
+   EXPO_PUBLIC_SERVER_URL=https://way-up.onrender.com npx eas-cli update --channel preview --message "Way Up preview OTA"
+   ```
 
 ---
 

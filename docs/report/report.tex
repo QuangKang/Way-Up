@@ -1,0 +1,140 @@
+\documentclass[oneside,english]{hcmut-report}
+\usepackage{codespace}
+\usepackage{graphicx}
+\usepackage{float}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+% Allow section numbering down to level 4 while preserving T5 UTF-8 Vietnamese encoding from hcmut-report.cls
+\usepackage{titlesec}
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{3}
+
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{xltabular}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{csquotes}
+\usepackage{amsmath}
+\usepackage{gensymb,textcomp}
+\usepackage[export]{adjustbox}
+\usepackage[nameinlink]{cleveref}
+
+% ----- CUSTOM COLUMN & STYLING DEFINITIONS -----
+\newcolumntype{L}[1]{>{\raggedright\let\newline\\\arraybackslash\hspace{0pt}}p{#1}}
+\newcolumntype{C}[1]{>{\centering\let\newline\\\arraybackslash\hspace{0pt}}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\let\newline\\\arraybackslash\hspace{0pt}}p{#1}}
+\newcolumntype{Y}{>{\raggedright\let\newline\\\arraybackslash\hspace{0pt}}X}
+
+\definecolor{frameborder}{HTML}{CBD5E1}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codekw}{HTML}{1D4ED8}
+\definecolor{codecmt}{HTML}{64748B}
+\definecolor{codestr}{HTML}{0F766E}
+
+% Subtle phone screenshot frame helper
+\newcommand{\phoneframe}[2]{%
+  \setlength{\fboxsep}{1.2pt}%
+  \setlength{\fboxrule}{0.6pt}%
+  \fcolorbox{frameborder}{white}{\includegraphics[width=#1]{#2}}%
+}
+
+\lstdefinelanguage{TypeScript}{
+  keywords={break,case,catch,class,const,continue,debugger,default,delete,do,else,enum,export,extends,false,finally,for,function,if,import,in,instanceof,new,null,return,super,switch,this,throw,true,try,typeof,var,void,while,with,as,implements,interface,let,package,private,protected,public,static,yield,async,await,readonly,type,from,of},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]"
+}
+
+\lstset{
+  language=TypeScript,
+  inputencoding=utf8,
+  extendedchars=true,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecmt}\itshape,
+  stringstyle=\color{codestr},
+  backgroundcolor=\color{codebg},
+  rulecolor=\color{frameborder},
+  numbers=left,
+  numbersep=6pt,
+  numberstyle=\tiny\color{codecmt},
+  frame=single,
+  showstringspaces=false,
+  breaklines=true,
+  tabsize=2
+}
+
+\titleformat{\paragraph}
+  {\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
+\renewcommand{\theparagraph}{\thesubsubsection.\arabic{paragraph}}
+
+\AtBeginDocument{\counterwithin{lstlisting}{section}}
+
+% ----- COVER PAGE METADATA -----
+\deptname{Faculty of Computer Science and Engineering}
+\coursename{\textbf{Mobile Application Development (CO3043)}}
+\reporttype{PROJECT REPORT}
+\title{Way Up!\\[6pt]{\LARGE Real-Time Multiplayer Vertical Climbing Mobile Game}}
+\advisor{& Phan Trần Minh Khuê &}
+\stuname{%
+  & Tào Nguyễn Quang Khang & --- ID: 2352499 \\
+  & Phạm Minh Hiếu & --- ID: 2352334 \\
+}
+\reportplace{Ho Chi Minh City}
+\reporttime{December 2026}
+
+\geometry{left=2.2cm,right=2.2cm,top=2.4cm,bottom=2.4cm}
+\setlength{\headheight}{38pt}
+
+\begin{document}
+\coverpage
+
+\clearpage
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+
+\clearpage
+\input{parts/00_workload}
+
+\clearpage
+\input{parts/01_introduction}
+
+\clearpage
+\input{parts/02_functional_requirements}
+
+\clearpage
+\input{parts/03_non_functional_requirements}
+
+\clearpage
+\input{parts/04_architecture_design}
+
+\clearpage
+\input{parts/05_data_and_api}
+
+\clearpage
+\input{parts/06_ui_ux}
+
+\clearpage
+\input{parts/07_implementation_testing}
+
+\clearpage
+\input{parts/08_conclusion}
+
+\clearpage
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{IEEEtran}
+\bibliography{refs/ref}
+
+\end{document}

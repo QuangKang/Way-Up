@@ -1,0 +1,193 @@
+<mxfile host="Electron" modified="2026-12-13T18:38:00.000Z" agent="Antigravity" version="21.6.8" type="device">
+  <diagram id="arch-deploy-diagram" name="Architecture &amp; Deployment Diagram">
+    <mxGraphModel dx="1760" dy="980" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1760" pageHeight="980" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title & Subtitle -->
+        <mxCell id="title" value="&lt;b&gt;LAYERED SOFTWARE ARCHITECTURE &amp;amp; CLOUD DEPLOYMENT TOPOLOGY — WAY UP!&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="180" y="16" width="1400" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="TypeScript npm Workspaces Monorepo (&lt;b&gt;@climb/mobile&lt;/b&gt; &amp;bull; &lt;b&gt;@climb/shared&lt;/b&gt; &amp;bull; &lt;b&gt;@climb/server&lt;/b&gt;), Render Cloud Hosting, Expo EAS Build (.apk) &amp;amp; EAS Update (OTA)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#475569;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="180" y="44" width="1400" height="22" as="geometry" />
+        </mxCell>
+
+        <!-- ===================================================================== -->
+        <!-- PANEL A: LAYERED MONOREPO SOFTWARE ARCHITECTURE (LEFT)                -->
+        <!-- ===================================================================== -->
+        <mxCell id="panel_arch" value="&lt;b&gt;A. LAYERED MONOREPO SOFTWARE ARCHITECTURE (Strict TypeScript Workspaces)&lt;/b&gt;" style="shape=rect;html=1;verticalAlign=top;fontStyle=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=2;rounded=10;fontSize=13;fontColor=#0F172A;spacingTop=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="25" y="78" width="935" height="870" as="geometry" />
+        </mxCell>
+
+        <!-- LAYER 1: Presentation & Screens (@climb/mobile) -->
+        <mxCell id="layer_1" value="&lt;b&gt;1. Presentation &amp;amp; Screen Layer&lt;/b&gt; — &lt;font color=&quot;#1E40AF&quot;&gt;@climb/mobile (React Native 0.88 / Expo SDK 58 / React 19)&lt;/font&gt;" style="shape=rect;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=7;whiteSpace=wrap;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.6;rounded=8;fontSize=11.5;fontColor=#1E3A8A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="95" y="116" width="795" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="l1_screens" value="&lt;b&gt;Screens &amp;amp; Root Shell&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;App.tsx &amp;bull; LobbyScreen&lt;br&gt;WaitingRoomScreen (2–4p Lobby)&lt;br&gt;GameScreen (60fps rAF Climb Loop)&lt;br&gt;ResultsScreen (1st–4th Podium)&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#60A5FA;strokeWidth=1.3;rounded=6;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="110" y="148" width="246" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="l1_modals" value="&lt;b&gt;Modals &amp;amp; Alpine Artwork&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;MountainArtwork (Avatar, Holds, Boulder)&lt;br&gt;OfflineSetupModal &amp;bull; HowToPlayModal&lt;br&gt;OfflineRecordsView (Top-10 Trophy)&lt;br&gt;SettingsModal &amp;amp; 1.2s Dev Inspector&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#60A5FA;strokeWidth=1.3;rounded=6;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="369" y="148" width="256" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="l1_i18n" value="&lt;b&gt;Bilingual i18n Context&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;LanguageContext.tsx&lt;br&gt;translations.ts (English &amp;amp; Tiếng Việt)&lt;br&gt;Instant UI, HUD, Toast &amp;amp; Biome&lt;br&gt;String Localization&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#60A5FA;strokeWidth=1.3;rounded=6;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="638" y="148" width="236" height="96" as="geometry" />
+        </mxCell>
+
+        <!-- LAYER 2: Client Hooks & Tactile Services (@climb/mobile) -->
+        <mxCell id="layer_2" value="&lt;b&gt;2. Client Hooks, Local AI &amp;amp; Tactile Services&lt;/b&gt; — &lt;font color=&quot;#0369A1&quot;&gt;@climb/mobile/src/{hooks,services,haptics}&lt;/font&gt;" style="shape=rect;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=7;whiteSpace=wrap;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.6;rounded=8;fontSize=11.5;fontColor=#075985;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="95" y="288" width="795" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="l2_hook" value="&lt;b&gt;useMultiplayerLobby Hook&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;Typed socket.io-client v4.7,&lt;br&gt;~18Hz Move Throttle, 300ms Finish Retry&lt;br&gt;&amp;amp; Infinite Cold-Start Auto-Reconnect&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#38BDF8;strokeWidth=1.3;rounded=6;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="110" y="320" width="256" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="l2_bots" value="&lt;b&gt;Offline AI Bot Simulation&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;3 Deterministic AI Rivals (FrostBot,&lt;br&gt;CragHopper, PeakRunner) across&lt;br&gt;EASY / MEDIUM / HARD Cadences&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#38BDF8;strokeWidth=1.3;rounded=6;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="379" y="320" width="246" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="l2_tactile" value="&lt;b&gt;Audio &amp;amp; Haptics Services&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;SoundService (soundService.ts)&lt;br&gt;HapticsService (hapticsService.ts)&lt;br&gt;expo-haptics Light / Heavy / Warning&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#38BDF8;strokeWidth=1.3;rounded=6;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="638" y="320" width="236" height="88" as="geometry" />
+        </mxCell>
+
+        <!-- LAYER 3: Shared Deterministic Core (@climb/shared) -->
+        <mxCell id="layer_3" value="&lt;b&gt;3. Shared Deterministic Core&lt;/b&gt; — &lt;font color=&quot;#92400E&quot;&gt;@climb/shared (packages/shared — Zero Platform Dependencies)&lt;/font&gt;" style="shape=rect;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=7;whiteSpace=wrap;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.8;rounded=8;fontSize=11.5;fontColor=#78350F;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="95" y="452" width="795" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="l3_prng" value="&lt;b&gt;Mulberry32 32-Bit PRNG&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;mulberry32.ts (Math.imul mixing)&lt;br&gt;Bit-Identical Deterministic Sequences&lt;br&gt;on Android, iOS &amp;amp; Node.js&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=1.3;rounded=6;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="110" y="484" width="242" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="l3_gen" value="&lt;b&gt;500m Mountain &amp;amp; Hazard Engine&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;generateMountainSteps() (50 Steps, 2 Lanes)&lt;br&gt;Opposite-Lane Safe-Anchor &amp;amp; &amp;ge;9-Step Spacing&lt;br&gt;evaluateHazardPhase &amp;amp; SummitBlizzard&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=1.3;rounded=6;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="365" y="484" width="260" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="l3_types" value="&lt;b&gt;Domain &amp;amp; Socket.IO Contracts&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;RoomState, Player, MatchSettings,&lt;br&gt;CLIMBER_COLORS (7), ClimbStep,&lt;br&gt;ClientToServer / ServerToClientEvents&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#F59E0B;strokeWidth=1.3;rounded=6;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="638" y="484" width="236" height="88" as="geometry" />
+        </mxCell>
+
+        <!-- LAYER 4: Authoritative Backend (@climb/server) -->
+        <mxCell id="layer_4" value="&lt;b&gt;4. Authoritative Real-Time Backend&lt;/b&gt; — &lt;font color=&quot;#334155&quot;&gt;@climb/server (Node.js + Express + Socket.IO)&lt;/font&gt;" style="shape=rect;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=7;whiteSpace=wrap;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.8;rounded=8;fontSize=11.5;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="95" y="616" width="795" height="136" as="geometry" />
+        </mxCell>
+        <mxCell id="l4_http" value="&lt;b&gt;Express &amp;amp; Socket.IO Bootstrap&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;index.ts &amp;amp; config.ts (0.0.0.0:$PORT)&lt;br&gt;GET /health &amp;bull; GET /api/rooms &amp;bull; GET /&lt;br&gt;CORS (*), WebSocket + Polling&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.3;rounded=6;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="110" y="648" width="242" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="l4_sock" value="&lt;b&gt;Typed Socket.IO Handlers&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;socketHandler.ts (JOIN_ROOM, Ready,&lt;br&gt;Unique Colors, Host Settings, Countdown,&lt;br&gt;player:move, match:rematch, disconnect)&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.3;rounded=6;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="365" y="648" width="260" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="l4_room" value="&lt;b&gt;RoomManager &amp;amp; Room Authority&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;4-Char Code Gen (omits 0/O/1/I)&lt;br&gt;Token-Bucket Anti-Cheat (60m/80m/110m/s)&lt;br&gt;20Hz match:state &amp;amp; Wait-For-All Ranking&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.3;rounded=6;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="638" y="648" width="236" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- LAYER 5: Persistence & State Layer -->
+        <mxCell id="layer_5" value="&lt;b&gt;5. Persistence &amp;amp; State Layer&lt;/b&gt; — &lt;font color=&quot;#334155&quot;&gt;Offline-First Client SQLite WAL + Ephemeral Server RAM&lt;/font&gt;" style="shape=rect;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=7;whiteSpace=wrap;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.6;rounded=8;fontSize=11.5;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="95" y="782" width="795" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="l5_sqlite" value="&lt;b&gt;Client Expo SQLite WAL (climb_game.db)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#1E3A8A&quot;&gt;sqlite.ts &amp;bull; identityService &amp;bull; scoreService &amp;bull; preferencesService&lt;br&gt;&amp;bull; &lt;b&gt;device_identity&lt;/b&gt; (UUIDv4, nickname) &amp;bull; &lt;b&gt;user_preferences&lt;/b&gt; (en/vi, audio, color)&lt;br&gt;&amp;bull; &lt;b&gt;local_records&lt;/b&gt; (idx_records_leaderboard: score, height, duration_ms)&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.4;rounded=6;fontSize=10.5;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="110" y="814" width="390" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="l5_ram" value="&lt;b&gt;Server In-Memory Room State (Node.js Heap)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;&amp;bull; &lt;b&gt;rooms&lt;/b&gt;: Map&amp;lt;code, Room&amp;gt; (1–4 Players, Settings, Timers)&lt;br&gt;&amp;bull; &lt;b&gt;playerRoomIndex&lt;/b&gt;: Map&amp;lt;playerId, code&amp;gt;&lt;br&gt;&amp;bull; &lt;b&gt;moveTrackers&lt;/b&gt;: Map&amp;lt;playerId, PlayerMoveTracker&amp;gt; (Auto-Disposed)&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#E2E8F0;strokeColor=#475569;strokeWidth=1.4;rounded=6;fontSize=10.5;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="514" y="814" width="360" height="98" as="geometry" />
+        </mxCell>
+
+        <!-- Intra-Panel A Layer Arrows -->
+        <mxCell id="ea_1_2" value="React State &amp;amp; Callbacks" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563EB;strokeWidth=1.6;fontSize=10;fontColor=#1E3A8A;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="layer_1" target="layer_2" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_2_3" value="Imports @climb/shared" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#D97706;strokeWidth=1.6;fontSize=10;fontColor=#92400E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="layer_2" target="layer_3" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_4_3" value="Imports @climb/shared" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#D97706;strokeWidth=1.6;fontSize=10;fontColor=#92400E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" source="layer_4" target="layer_3" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_4_5" value="Mutates RAM Maps" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.6;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.74;exitY=1;entryX=0.74;entryY=0;" edge="1" source="layer_4" target="layer_5" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea_1_sqlite" value="SQLite&lt;br&gt;WAL R/W" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1D4ED8;strokeWidth=1.6;dashed=1;fontSize=9.5;fontColor=#1E3A8A;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" edge="1" source="layer_1" target="layer_5" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="58" y="187" />
+              <mxPoint x="58" y="855" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ea_2_4_ws" value="Socket.IO&lt;br&gt;Events" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#059669;strokeWidth=1.8;startArrow=classic;endArrow=classic;fontSize=9.5;fontColor=#065F46;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" edge="1" source="layer_2" target="layer_4" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="925" y="355" />
+              <mxPoint x="925" y="684" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ===================================================================== -->
+        <!-- PANEL B: CLOUD HOSTING, EAS BUILD & EAS UPDATE TOPOLOGY (RIGHT)       -->
+        <!-- ===================================================================== -->
+        <mxCell id="panel_deploy" value="&lt;b&gt;B. CLOUD HOSTING, EAS BUILD (.APK) &amp;amp; EAS UPDATE (OTA) TOPOLOGY&lt;/b&gt;" style="shape=rect;html=1;verticalAlign=top;fontStyle=1;whiteSpace=wrap;align=center;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=2;rounded=10;fontSize=13;fontColor=#0F172A;spacingTop=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1085" y="78" width="650" height="870" as="geometry" />
+        </mxCell>
+
+        <!-- NODE D1: Expo EAS Cloud (Build + Update) -->
+        <mxCell id="dep_eas" value="&lt;b&gt;Expo EAS Cloud Infrastructure&lt;/b&gt; — &lt;font color=&quot;#5B21B6&quot;&gt;Project ID: 6ef53575-c3bd-463f-a8ba-8595510d660e&lt;/font&gt;" style="shape=rect;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;whiteSpace=wrap;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.8;rounded=8;fontSize=11.5;fontColor=#4C1D95;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1108" y="114" width="604" height="186" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_eas_build" value="&lt;b&gt;EAS Build (Standalone Android .apk)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;&amp;bull; &lt;b&gt;eas.json&lt;/b&gt; profile: &lt;font face=&quot;Courier New&quot;&gt;preview&lt;/font&gt; (buildType: &quot;apk&quot;)&lt;br&gt;&amp;bull; &lt;b&gt;eas-build-post-install&lt;/b&gt; compiles &lt;b&gt;@climb/shared&lt;/b&gt;&lt;br&gt;&amp;bull; Package: &lt;font face=&quot;Courier New&quot;&gt;com.hcmut.wayup&lt;/font&gt;&lt;br&gt;&amp;bull; Baked ENV: &lt;font face=&quot;Courier New&quot;&gt;EXPO_PUBLIC_SERVER_URL=&lt;br&gt;https://way-up.onrender.com&lt;/font&gt;&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=left;spacingLeft=8;spacingRight=6;fillColor=#FFFFFF;strokeColor=#8B5CF6;strokeWidth=1.3;rounded=6;fontSize=10.5;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="146" width="280" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_eas_update" value="&lt;b&gt;EAS Update (expo-updates ~58.0.23)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;&amp;bull; Endpoint: &lt;font face=&quot;Courier New&quot;&gt;https://u.expo.dev/6ef53575-...&lt;/font&gt;&lt;br&gt;&amp;bull; &lt;b&gt;runtimeVersion&lt;/b&gt;: { policy: &quot;appVersion&quot; } (1.0.0)&lt;br&gt;&amp;bull; Channels: &lt;font face=&quot;Courier New&quot;&gt;preview&lt;/font&gt; / &lt;font face=&quot;Courier New&quot;&gt;development&lt;/font&gt; / &lt;font face=&quot;Courier New&quot;&gt;production&lt;/font&gt;&lt;br&gt;&amp;bull; Publishes OTA JS &amp;amp; Asset Bundles for&lt;br&gt;&lt;b&gt;iOS Expo Go&lt;/b&gt; &amp;amp; Instant Client Hotfixes&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=left;spacingLeft=8;spacingRight=6;fillColor=#FFFFFF;strokeColor=#8B5CF6;strokeWidth=1.3;rounded=6;fontSize=10.5;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1416" y="146" width="282" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- NODE D2: Physical Mobile Devices (Android + iOS) -->
+        <mxCell id="dep_devices" value="&lt;b&gt;Physical Mobile Client Devices (2–4 Concurrent Climbers or 100% Offline AI Mode)&lt;/b&gt;" style="shape=rect;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;whiteSpace=wrap;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.8;rounded=8;fontSize=11.5;fontColor=#065F46;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1108" y="368" width="604" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_android" value="&lt;b&gt;Android 8.0+ Physical Phone&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;&amp;bull; Standalone &lt;b&gt;.apk&lt;/b&gt; (&lt;font face=&quot;Courier New&quot;&gt;com.hcmut.wayup&lt;/font&gt;) or Expo Go&lt;br&gt;&amp;bull; Least-Privilege Manifest (0 dangerous perms)&lt;br&gt;&amp;bull; Local &lt;b&gt;expo-sqlite&lt;/b&gt; WAL + &lt;b&gt;expo-haptics&lt;/b&gt;&lt;br&gt;&amp;bull; Runs Offline vs. 3 AI Bots in Airplane Mode&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=left;spacingLeft=8;spacingRight=6;fillColor=#FFFFFF;strokeColor=#10B981;strokeWidth=1.4;rounded=6;fontSize=10.5;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="402" width="280" height="142" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_ios" value="&lt;b&gt;iOS Physical Device (iPhone / iPad)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;&amp;bull; &lt;b&gt;Expo Go (SDK 58)&lt;/b&gt; via &lt;b&gt;EAS Update&lt;/b&gt; OTA URL&lt;br&gt;(or local Metro bundler &lt;font face=&quot;Courier New&quot;&gt;npx expo start&lt;/font&gt;)&lt;br&gt;&amp;bull; Local &lt;b&gt;expo-sqlite&lt;/b&gt; WAL + CoreHaptics&lt;br&gt;&amp;bull; Cross-Platform Multiplayer with Android .apk&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=left;spacingLeft=8;spacingRight=6;fillColor=#FFFFFF;strokeColor=#10B981;strokeWidth=1.4;rounded=6;fontSize=10.5;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1416" y="402" width="282" height="142" as="geometry" />
+        </mxCell>
+
+        <!-- NODE D3: Render Cloud Backend + LAN Option -->
+        <mxCell id="dep_render" value="&lt;b&gt;Render Cloud Web Service&lt;/b&gt; — &lt;font color=&quot;#075985&quot;&gt;https://way-up.onrender.com (Node.js 22 LTS, 0.0.0.0:$PORT)&lt;/font&gt;" style="shape=rect;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;whiteSpace=wrap;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.8;rounded=8;fontSize=11.5;fontColor=#075985;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1108" y="636" width="604" height="292" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_render_http" value="&lt;b&gt;HTTPS REST &amp;amp; Health Wake-Up&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;&amp;bull; &lt;b&gt;GET /health&lt;/b&gt; &amp;rarr; HTTP 200 OK&lt;br&gt;&lt;font face=&quot;Courier New&quot;&gt;{ status: &quot;ok&quot;, uptime, stats }&lt;/font&gt;&lt;br&gt;(Wakes Render ~50s free-tier idle container)&lt;br&gt;&amp;bull; &lt;b&gt;GET /api/rooms&lt;/b&gt; &amp;rarr; Active room roster stats&lt;br&gt;&amp;bull; &lt;b&gt;GET /&lt;/b&gt; &amp;rarr; Service banner &amp;amp; RUNNING status&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=left;spacingLeft=8;spacingRight=6;fillColor=#FFFFFF;strokeColor=#38BDF8;strokeWidth=1.4;rounded=6;fontSize=10.5;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="672" width="280" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_render_ws" value="&lt;b&gt;Socket.IO v4.7 Real-Time Engine (WSS)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot; color=&quot;#334155&quot;&gt;&amp;bull; Transports: &lt;font face=&quot;Courier New&quot;&gt;['websocket', 'polling']&lt;/font&gt;&lt;br&gt;&amp;bull; Heartbeat: &lt;font face=&quot;Courier New&quot;&gt;pingInterval=10s, pingTimeout=5s&lt;/font&gt;&lt;br&gt;&amp;bull; 4-Char Lobby Codes, 32-Bit Mulberry32 Seed&lt;br&gt;&amp;bull; 20Hz &lt;font face=&quot;Courier New&quot;&gt;match:state&lt;/font&gt; Broadcast &amp;amp; Token-Bucket&lt;br&gt;Anti-Cheat (&amp;le;60m step, 80m burst, 110m/s)&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=left;spacingLeft=8;spacingRight=6;fillColor=#FFFFFF;strokeColor=#38BDF8;strokeWidth=1.4;rounded=6;fontSize=10.5;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1416" y="672" width="282" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="dep_lan_note" value="&lt;b&gt;Local Wi-Fi LAN Development Option:&lt;/b&gt; &lt;font face=&quot;Courier New&quot;&gt;npm run dev:server&lt;/font&gt; (&lt;font face=&quot;Courier New&quot;&gt;0.0.0.0:3001&lt;/font&gt;) + &lt;font face=&quot;Courier New&quot;&gt;EXPO_PUBLIC_SERVER_URL=http://&amp;lt;LAN_IP&amp;gt;:3001&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#E2E8F0;strokeColor=#64748B;strokeWidth=1.2;rounded=6;fontSize=10;fontColor=#1E293B;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1122" y="852" width="576" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- Panel B Delivery & Network Arrows (Routed Cleanly Between Container Borders) -->
+        <mxCell id="ed_apk" value="Download &amp;amp; Install .apk&lt;br&gt;(EAS Build &amp;rarr; Android)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#7C3AED;strokeWidth=1.8;fontSize=10;fontColor=#5B21B6;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.255;exitY=1;entryX=0.255;entryY=0;" edge="1" source="dep_eas" target="dep_devices" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ed_ota" value="HTTPS OTA JS Bundle&lt;br&gt;(u.expo.dev &amp;rarr; iOS Expo Go)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#7C3AED;strokeWidth=1.8;dashed=1;fontSize=10;fontColor=#5B21B6;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.745;exitY=1;entryX=0.745;entryY=0;" edge="1" source="dep_eas" target="dep_devices" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ed_health" value="HTTPS GET /health&lt;br&gt;(Cold-Start Wake-Up)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0284C7;strokeWidth=1.8;dashed=1;fontSize=10;fontColor=#075985;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.255;exitY=1;entryX=0.255;entryY=0;" edge="1" source="dep_devices" target="dep_render" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ed_wss_all" value="WSS Socket.IO (Android &amp;amp; iOS)&lt;br&gt;(20Hz Sync, Infinite Reconnect)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#059669;strokeWidth=2;startArrow=classic;endArrow=classic;fontSize=10;fontColor=#065F46;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.745;exitY=1;entryX=0.745;entryY=0;" edge="1" source="dep_devices" target="dep_render" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Cross-Panel Links (125px Open Corridor x=960..1085) -->
+        <mxCell id="ex_mobile_eas" value="Bundles&lt;br&gt;@climb/mobile" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#7C3AED;strokeWidth=1.6;dashed=1;fontSize=10;fontColor=#5B21B6;labelBackgroundColor=#F8FAFC;fontFamily=Helvetica;exitX=1;exitY=0.5;entryX=0;entryY=0.37;" edge="1" source="layer_1" target="dep_eas" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ex_srv_render" value="Deploys&lt;br&gt;@climb/server" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0284C7;strokeWidth=1.6;dashed=1;fontSize=10;fontColor=#075985;labelBackgroundColor=#F8FAFC;fontFamily=Helvetica;exitX=1;exitY=0.5;entryX=0;entryY=0.16;" edge="1" source="layer_4" target="dep_render" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1022" y="684" />
+              <mxPoint x="1022" y="684" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

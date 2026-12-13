@@ -1,215 +1,280 @@
-<mxfile host="Electron" modified="2026-11-19T02:42:00.000Z" agent="Antigravity" version="21.6.8" type="device">
+<mxfile host="Electron" modified="2026-12-13T18:45:00.000Z" agent="Antigravity" version="21.6.8" type="device">
   <diagram id="seq-room-seed-sync" name="Sequence Diagram - Room &amp; Seed Sync">
-    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="950" background="#F8FAFC" math="0" shadow="0">
+    <mxGraphModel dx="1600" dy="1060" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1060" background="#FFFFFF" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
-        <!-- Title -->
-        <mxCell id="title" value="&lt;b&gt;SEQUENCE DIAGRAM: ROOM CREATION, GUEST JOIN, AND DETERMINISTIC PRNG SEED SYNC&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=16;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="180" y="20" width="800" height="30" as="geometry" />
+        <!-- Title & Subtitle -->
+        <mxCell id="title" value="&lt;b&gt;SEQUENCE DIAGRAM: ROOM CREATION, LOBBY CUSTOMIZATION &amp;amp; PRNG SEED SYNC — WAY UP!&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=17;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="150" y="16" width="1300" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="SQLite Identity &amp;amp; Preferences Init &amp;rarr; JOIN_ROOM &amp;rarr; Unique Color &amp;amp; Host Settings &amp;rarr; 3–2–1 Countdown &amp;rarr; Mulberry32 500m Mountain Sync" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#475569;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="150" y="42" width="1300" height="22" as="geometry" />
         </mxCell>
 
-        <!-- LIFELINE 1: LocalAuthManager (SQLite) -->
-        <mxCell id="ll_db_head" value="&lt;b&gt;:LocalAuthManager&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748B&quot;&gt;(Expo SQLite)&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;fillColor=#E2E8F0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;rounded=6;" vertex="1" parent="1">
-          <mxGeometry x="60" y="80" width="160" height="50" as="geometry" />
+        <!-- LIFELINE 1: identityService & preferencesService (SQLite) -->
+        <mxCell id="ll_db_head" value="&lt;b&gt;identityService &amp;amp;&lt;br&gt;preferencesService&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:10.5px;&quot;&gt;(Expo SQLite: climb_game.db)&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;fillColor=#E2E8F0;strokeColor=#475569;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11.5;rounded=6;" vertex="1" parent="1">
+          <mxGeometry x="55" y="78" width="230" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_db_end" value="" style="shape=rect;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="165" y="980" width="10" height="10" as="geometry" />
         </mxCell>
         <mxCell id="ll_db_line" value="" style="edgeStyle=none;dashed=1;html=1;endArrow=none;strokeWidth=1.5;strokeColor=#94A3B8;" edge="1" source="ll_db_head" target="ll_db_end" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="ll_db_end" value="" style="shape=rect;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;" vertex="1" parent="1">
-          <mxGeometry x="135" y="850" width="10" height="10" as="geometry" />
-        </mxCell>
 
         <!-- LIFELINE 2: Host Client -->
-        <mxCell id="ll_host_head" value="&lt;b&gt;Host Client&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748B&quot;&gt;(:MobileClient)&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;rounded=6;" vertex="1" parent="1">
-          <mxGeometry x="290" y="80" width="160" height="50" as="geometry" />
+        <mxCell id="ll_host_head" value="&lt;b&gt;Host Client&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#1E40AF&quot; style=&quot;font-size:10.5px;&quot;&gt;(@climb/mobile — useMultiplayerLobby)&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.8;fontFamily=Helvetica;fontSize=12;rounded=6;" vertex="1" parent="1">
+          <mxGeometry x="390" y="78" width="230" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_host_end" value="" style="shape=rect;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="500" y="980" width="10" height="10" as="geometry" />
         </mxCell>
         <mxCell id="ll_host_line" value="" style="edgeStyle=none;dashed=1;html=1;endArrow=none;strokeWidth=1.5;strokeColor=#94A3B8;" edge="1" source="ll_host_head" target="ll_host_end" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="ll_host_end" value="" style="shape=rect;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;" vertex="1" parent="1">
-          <mxGeometry x="365" y="850" width="10" height="10" as="geometry" />
-        </mxCell>
 
-        <!-- LIFELINE 3: Node.js Socket Server -->
-        <mxCell id="ll_srv_head" value="&lt;b&gt;Node.js Server&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748B&quot;&gt;(:SocketIOServer)&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;fillColor=#F1F5F9;strokeColor=#0F172A;strokeWidth=2;fontFamily=Helvetica;fontSize=12;rounded=6;" vertex="1" parent="1">
-          <mxGeometry x="580" y="80" width="170" height="50" as="geometry" />
+        <!-- LIFELINE 3: Node.js Authoritative Server -->
+        <mxCell id="ll_srv_head" value="&lt;b&gt;Authoritative Server&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#334155&quot; style=&quot;font-size:10.5px;&quot;&gt;(@climb/server — RoomManager &amp;amp; Room)&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;fillColor=#F1F5F9;strokeColor=#0F172A;strokeWidth=2;fontFamily=Helvetica;fontSize=12;rounded=6;" vertex="1" parent="1">
+          <mxGeometry x="820" y="78" width="250" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_srv_end" value="" style="shape=rect;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="940" y="980" width="10" height="10" as="geometry" />
         </mxCell>
         <mxCell id="ll_srv_line" value="" style="edgeStyle=none;dashed=1;html=1;endArrow=none;strokeWidth=1.5;strokeColor=#94A3B8;" edge="1" source="ll_srv_head" target="ll_srv_end" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="ll_srv_end" value="" style="shape=rect;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;" vertex="1" parent="1">
-          <mxGeometry x="660" y="850" width="10" height="10" as="geometry" />
-        </mxCell>
 
         <!-- LIFELINE 4: Guest Clients (2-4) -->
-        <mxCell id="ll_guest_head" value="&lt;b&gt;Guest Clients (2–4)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748B&quot;&gt;(:MobileClient)&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;fillColor=#ECFDF5;strokeColor=#10B981;strokeWidth=1.5;fontFamily=Helvetica;fontSize=12;rounded=6;" vertex="1" parent="1">
-          <mxGeometry x="870" y="80" width="170" height="50" as="geometry" />
+        <mxCell id="ll_guest_head" value="&lt;b&gt;Guest Clients (2–4)&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#065F46&quot; style=&quot;font-size:10.5px;&quot;&gt;(@climb/mobile — useMultiplayerLobby)&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.8;fontFamily=Helvetica;fontSize=12;rounded=6;" vertex="1" parent="1">
+          <mxGeometry x="1280" y="78" width="240" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_guest_end" value="" style="shape=rect;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="1395" y="980" width="10" height="10" as="geometry" />
         </mxCell>
         <mxCell id="ll_guest_line" value="" style="edgeStyle=none;dashed=1;html=1;endArrow=none;strokeWidth=1.5;strokeColor=#94A3B8;" edge="1" source="ll_guest_head" target="ll_guest_end" parent="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="ll_guest_end" value="" style="shape=rect;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;" vertex="1" parent="1">
-          <mxGeometry x="950" y="850" width="10" height="10" as="geometry" />
-        </mxCell>
 
-        <!-- Message 1: Host Auth -->
-        <mxCell id="m1" value="1. getOrCreateDeviceIdentity()" style="edgeStyle=none;html=1;strokeColor=#1E293B;strokeWidth=1.5;fontSize=11;fontColor=#0F172A;" edge="1" parent="1">
+        <!-- Message 1: Host SQLite Init -->
+        <mxCell id="m1" value="1. getOrCreateDeviceIdentity()&lt;br&gt;+ getOrCreatePreferences()" style="edgeStyle=none;html=1;strokeColor=#1E293B;strokeWidth=1.5;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="370" y="160" as="sourcePoint" />
-            <mxPoint x="140" y="160" as="targetPoint" />
+            <mxPoint x="505" y="162" as="sourcePoint" />
+            <mxPoint x="170" y="162" as="targetPoint" />
           </mxGeometry>
         </mxCell>
 
-        <!-- Message 2: Auth Response -->
-        <mxCell id="m2" value="2. return DeviceIdentity(UUIDv4, nickname)" style="edgeStyle=none;html=1;strokeColor=#1E293B;strokeWidth=1.5;dashed=1;fontSize=11;fontColor=#0F172A;" edge="1" parent="1">
+        <!-- Message 2: SQLite Init Response -->
+        <mxCell id="m2" value="2. { id, guestUuid, nickname }&lt;br&gt;+ { preferredColor, language }" style="edgeStyle=none;html=1;strokeColor=#1E293B;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="140" y="195" as="sourcePoint" />
-            <mxPoint x="370" y="195" as="targetPoint" />
+            <mxPoint x="170" y="198" as="sourcePoint" />
+            <mxPoint x="505" y="198" as="targetPoint" />
           </mxGeometry>
         </mxCell>
 
-        <!-- Message 3: Create Room -->
-        <mxCell id="m3" value="3. emit: JOIN_ROOM { playerName: &quot;Host&quot;, playerId: hostUUID } (no roomCode)" style="edgeStyle=none;html=1;strokeColor=#2563EB;strokeWidth=1.5;fontSize=11;fontColor=#1E3A8A;" edge="1" parent="1">
+        <!-- Message 3: Create Room (JOIN_ROOM without roomCode) -->
+        <mxCell id="m3" value="3. emit 'JOIN_ROOM' (no roomCode, + ACK)&lt;br&gt;{ playerId: hostUuid, playerName, nickname, preferredColor }" style="edgeStyle=none;html=1;strokeColor=#2563EB;strokeWidth=1.6;fontSize=10;fontColor=#1E3A8A;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="370" y="240" as="sourcePoint" />
-            <mxPoint x="660" y="240" as="targetPoint" />
+            <mxPoint x="505" y="232" as="sourcePoint" />
+            <mxPoint x="945" y="232" as="targetPoint" />
           </mxGeometry>
         </mxCell>
 
-        <!-- Message 4: Server creates room -->
-        <mxCell id="m4" value="4. generateRoomCode() -&gt; &quot;K7B9&quot;&lt;br&gt;create Room(&quot;K7B9&quot;, hostUUID)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.5;fontSize=10;fontColor=#334155;rounded=4;" edge="1" parent="1">
+        <!-- Step 4: Server creates room -->
+        <mxCell id="m4_loop" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.5;rounded=4;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="665" y="260" as="sourcePoint" />
-            <mxPoint x="665" y="295" as="targetPoint" />
+            <mxPoint x="945" y="252" as="sourcePoint" />
+            <mxPoint x="945" y="286" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="705" y="260" />
-              <mxPoint x="705" y="295" />
+              <mxPoint x="975" y="252" />
+              <mxPoint x="975" y="286" />
             </Array>
           </mxGeometry>
         </mxCell>
+        <mxCell id="m4_note" value="&lt;b&gt;4. RoomManager.createRoom():&lt;/b&gt; generateRoomCode() &amp;rarr; &quot;K7B9&quot; (omits 0/O/1/I)&lt;br&gt;new Room(&quot;K7B9&quot;, hostUuid, nickname, preferredColor) [phase = 'WAITING', isHost = true, isReady = true]" style="shape=rect;html=1;whiteSpace=wrap;align=left;spacingLeft=8;spacingRight=6;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.2;rounded=6;fontSize=10;fontColor=#1E293B;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="985" y="248" width="390" height="42" as="geometry" />
+        </mxCell>
 
-        <!-- Message 5: Room Joined Host -->
-        <mxCell id="m5" value="5. emit: ROOM_JOINED { room: { code: &quot;K7B9&quot;, players: [Host] }, color: Red }" style="edgeStyle=none;html=1;strokeColor=#2563EB;strokeWidth=1.5;dashed=1;fontSize=11;fontColor=#1E3A8A;" edge="1" parent="1">
+        <!-- Message 5: Room Joined Host + Room Updated -->
+        <mxCell id="m5" value="5. emit 'ROOM_JOINED' (+ ACK) { room, selfPlayerId, assignedColor }&lt;br&gt;&amp;amp; io.to(&quot;K7B9&quot;).emit('ROOM_UPDATED', { changeReason: 'PLAYER_JOINED' })" style="edgeStyle=none;html=1;strokeColor=#2563EB;strokeWidth=1.6;dashed=1;fontSize=10;fontColor=#1E3A8A;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="660" y="325" as="sourcePoint" />
-            <mxPoint x="370" y="325" as="targetPoint" />
+            <mxPoint x="945" y="316" as="sourcePoint" />
+            <mxPoint x="505" y="316" as="targetPoint" />
           </mxGeometry>
         </mxCell>
 
-        <!-- Message 6: Guests Join Room -->
-        <mxCell id="m6" value="6. emit: JOIN_ROOM { roomCode: &quot;K7B9&quot;, playerName: &quot;Guest_2&quot;, playerId: guestUUID }" style="edgeStyle=none;html=1;strokeColor=#059669;strokeWidth=1.5;fontSize=11;fontColor=#065F46;" edge="1" parent="1">
+        <!-- Message 6: Guest Joins Room -->
+        <mxCell id="m6" value="6. emit 'JOIN_ROOM' { roomCode: &quot;K7B9&quot;, playerId: guestUuid,&lt;br&gt;playerName, nickname, preferredColor } (+ ACK)" style="edgeStyle=none;html=1;strokeColor=#059669;strokeWidth=1.6;fontSize=10;fontColor=#065F46;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="950" y="375" as="sourcePoint" />
-            <mxPoint x="665" y="375" as="targetPoint" />
+            <mxPoint x="1400" y="354" as="sourcePoint" />
+            <mxPoint x="945" y="354" as="targetPoint" />
           </mxGeometry>
         </mxCell>
 
-        <!-- Message 7: Server validates guest join -->
-        <mxCell id="m7" value="7. Validate: Room exists, players &amp;lt; 4, status == LOBBY" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.5;fontSize=10;fontColor=#334155;rounded=4;" edge="1" parent="1">
+        <!-- Step 7: Server validates guest join -->
+        <mxCell id="m7_loop" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=1.5;rounded=4;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="665" y="395" as="sourcePoint" />
-            <mxPoint x="665" y="425" as="targetPoint" />
+            <mxPoint x="945" y="374" as="sourcePoint" />
+            <mxPoint x="945" y="408" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="705" y="395" />
-              <mxPoint x="705" y="425" />
+              <mxPoint x="915" y="374" />
+              <mxPoint x="915" y="408" />
             </Array>
           </mxGeometry>
+        </mxCell>
+        <mxCell id="m7_note" value="&lt;b&gt;7. Room.addPlayer():&lt;/b&gt; Verify room exists, players.size &amp;lt; 4, &lt;b&gt;phase === 'WAITING'&lt;/b&gt;&lt;br&gt;pickAvailableColor(preferredColor) from 7 CLIMBER_COLORS [isReady = false]" style="shape=rect;html=1;whiteSpace=wrap;align=left;spacingLeft=8;spacingRight=6;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.2;rounded=6;fontSize=10;fontColor=#1E293B;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="525" y="370" width="380" height="42" as="geometry" />
         </mxCell>
 
         <!-- Message 8: Room Joined Guest -->
-        <mxCell id="m8" value="8. emit: ROOM_JOINED { room: { code: &quot;K7B9&quot;, players: [Host, Guest_2] }, color: Blue }" style="edgeStyle=none;html=1;strokeColor=#059669;strokeWidth=1.5;dashed=1;fontSize=11;fontColor=#065F46;" edge="1" parent="1">
+        <mxCell id="m8" value="8. emit 'ROOM_JOINED' (+ ACK)&lt;br&gt;{ room, selfPlayerId: guestUuid, assignedColor }" style="edgeStyle=none;html=1;strokeColor=#059669;strokeWidth=1.6;dashed=1;fontSize=10;fontColor=#065F46;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="665" y="450" as="sourcePoint" />
-            <mxPoint x="950" y="450" as="targetPoint" />
+            <mxPoint x="945" y="434" as="sourcePoint" />
+            <mxPoint x="1400" y="434" as="targetPoint" />
           </mxGeometry>
         </mxCell>
 
-        <!-- Message 9: Broadcast Room Updated -->
-        <mxCell id="m9" value="9. broadcast: ROOM_UPDATED { room, changeReason: &quot;PLAYER_JOINED&quot; }" style="edgeStyle=none;html=1;strokeColor=#475569;strokeWidth=1.5;dashed=1;fontSize=11;fontColor=#1E293B;" edge="1" parent="1">
+        <!-- Message 9: Broadcast ROOM_UPDATED to all room sockets -->
+        <mxCell id="m9a" value="9. io.to(&quot;K7B9&quot;).emit('ROOM_UPDATED',&lt;br&gt;{ room, changeReason: 'PLAYER_JOINED' })" style="edgeStyle=none;html=1;strokeColor=#475569;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="660" y="480" as="sourcePoint" />
-            <mxPoint x="370" y="480" as="targetPoint" />
+            <mxPoint x="945" y="470" as="sourcePoint" />
+            <mxPoint x="505" y="470" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9b" value="9. io.to(&quot;K7B9&quot;).emit('ROOM_UPDATED',&lt;br&gt;{ room, changeReason: 'PLAYER_JOINED' })" style="edgeStyle=none;html=1;strokeColor=#475569;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="945" y="470" as="sourcePoint" />
+            <mxPoint x="1400" y="470" as="targetPoint" />
           </mxGeometry>
         </mxCell>
 
-        <!-- Message 10: Guest Ready -->
-        <mxCell id="m10" value="10. emit: SET_READY { roomCode: &quot;K7B9&quot;, isReady: true }" style="edgeStyle=none;html=1;strokeColor=#059669;strokeWidth=1.5;fontSize=11;fontColor=#065F46;" edge="1" parent="1">
+        <!-- OPT FRAGMENT: Pre-Game Lobby Customization -->
+        <mxCell id="opt_custom" value="&lt;b&gt;opt&lt;/b&gt; [Pre-Game Waiting Room Customization (while phase === 'WAITING')]" style="shape=rect;html=1;whiteSpace=wrap;fillColor=#F0F9FF;strokeColor=#0284C7;strokeWidth=1.6;dashed=1;align=left;spacingLeft=12;spacingTop=6;verticalAlign=top;fontSize=11;fontColor=#075985;rounded=6;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="355" y="498" width="1195" height="142" as="geometry" />
+        </mxCell>
+
+        <!-- Message 10: Unique Climber Color Selection -->
+        <mxCell id="m10_color" value="10. emit 'player:select_color' { roomCode: &quot;K7B9&quot;, playerId, color: &quot;#38BDF8&quot; }&lt;br&gt;(Server rejects if COLOR_ALREADY_TAKEN)" style="edgeStyle=none;html=1;strokeColor=#0284C7;strokeWidth=1.5;fontSize=10;fontColor=#075985;labelBackgroundColor=#F0F9FF;fontFamily=Helvetica;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="950" y="520" as="sourcePoint" />
-            <mxPoint x="665" y="520" as="targetPoint" />
+            <mxPoint x="1400" y="542" as="sourcePoint" />
+            <mxPoint x="945" y="542" as="targetPoint" />
           </mxGeometry>
         </mxCell>
 
-        <!-- Message 11: Host notified ready -->
-        <mxCell id="m11" value="11. broadcast: ROOM_UPDATED { changeReason: &quot;READY_CHANGED&quot; }" style="edgeStyle=none;html=1;strokeColor=#475569;strokeWidth=1.5;dashed=1;fontSize=11;fontColor=#1E293B;" edge="1" parent="1">
+        <!-- Message 11: Broadcast COLOR_CHANGED -->
+        <mxCell id="m11a_color" value="11. io.to(&quot;K7B9&quot;).emit('ROOM_UPDATED',&lt;br&gt;{ room, changeReason: 'COLOR_CHANGED' })" style="edgeStyle=none;html=1;strokeColor=#0284C7;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#075985;labelBackgroundColor=#F0F9FF;fontFamily=Helvetica;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="660" y="545" as="sourcePoint" />
-            <mxPoint x="370" y="545" as="targetPoint" />
+            <mxPoint x="945" y="578" as="sourcePoint" />
+            <mxPoint x="505" y="578" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m11b_color" value="11. io.to(&quot;K7B9&quot;).emit('ROOM_UPDATED',&lt;br&gt;{ room, changeReason: 'COLOR_CHANGED' })" style="edgeStyle=none;html=1;strokeColor=#0284C7;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#075985;labelBackgroundColor=#F0F9FF;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="945" y="578" as="sourcePoint" />
+            <mxPoint x="1400" y="578" as="targetPoint" />
           </mxGeometry>
         </mxCell>
 
-        <!-- Message 12: Host starts room -->
-        <mxCell id="m12" value="12. emit: ROOM_START { roomCode: &quot;K7B9&quot;, playerId: hostUUID }" style="edgeStyle=none;html=1;strokeColor=#DC2626;strokeWidth=2;fontSize=11;fontColor=#991B1B;" edge="1" parent="1">
+        <!-- Message 12: Host Match Settings Update -->
+        <mxCell id="m12a_set" value="12a. Host emit 'room:update_settings'&lt;br&gt;{ roomCode, playerId: hostUuid, settings }" style="edgeStyle=none;html=1;strokeColor=#0369A1;strokeWidth=1.5;fontSize=10;fontColor=#075985;labelBackgroundColor=#F0F9FF;fontFamily=Helvetica;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="370" y="590" as="sourcePoint" />
-            <mxPoint x="660" y="590" as="targetPoint" />
+            <mxPoint x="505" y="614" as="sourcePoint" />
+            <mxPoint x="945" y="614" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m12b_set" value="12b. io.to(&quot;K7B9&quot;).emit('ROOM_UPDATED',&lt;br&gt;{ room, changeReason: 'SETTINGS_UPDATED' })" style="edgeStyle=none;html=1;strokeColor=#0369A1;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#075985;labelBackgroundColor=#F0F9FF;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="945" y="614" as="sourcePoint" />
+            <mxPoint x="1400" y="614" as="targetPoint" />
           </mxGeometry>
         </mxCell>
 
-        <!-- Message 13: Server generates 32-bit seed -->
-        <mxCell id="m13" value="13. Verify: canStart() (all ready, 2-4 players)&lt;br&gt;seed = (Math.random() * 0xFFFFFFFF) &gt;&gt;&gt; 0" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#B45309;strokeWidth=2;fontSize=10;fontColor=#78350F;rounded=4;fillColor=#FEF3C7;" edge="1" parent="1">
+        <!-- Message 13: Guest Ready -->
+        <mxCell id="m13_ready" value="13. emit 'player:ready'&lt;br&gt;{ roomCode: &quot;K7B9&quot;, playerId: guestUuid, isReady: true }" style="edgeStyle=none;html=1;strokeColor=#059669;strokeWidth=1.6;fontSize=10;fontColor=#065F46;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="665" y="615" as="sourcePoint" />
-            <mxPoint x="665" y="655" as="targetPoint" />
+            <mxPoint x="1400" y="664" as="sourcePoint" />
+            <mxPoint x="945" y="664" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Message 14: Broadcast READY_CHANGED -->
+        <mxCell id="m14a_ready" value="14. io.to(&quot;K7B9&quot;).emit('ROOM_UPDATED',&lt;br&gt;{ room, changeReason: 'READY_CHANGED' })" style="edgeStyle=none;html=1;strokeColor=#475569;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="945" y="700" as="sourcePoint" />
+            <mxPoint x="505" y="700" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m14b_ready" value="14. io.to(&quot;K7B9&quot;).emit('ROOM_UPDATED',&lt;br&gt;{ room, changeReason: 'READY_CHANGED' })" style="edgeStyle=none;html=1;strokeColor=#475569;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="945" y="700" as="sourcePoint" />
+            <mxPoint x="1400" y="700" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Message 15: Host starts match -->
+        <mxCell id="m15_start" value="15. emit 'match:start'&lt;br&gt;{ roomCode: &quot;K7B9&quot;, playerId: hostUuid, targetHeight: 500 }" style="edgeStyle=none;html=1;strokeColor=#DC2626;strokeWidth=2;fontSize=10;fontColor=#991B1B;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="505" y="736" as="sourcePoint" />
+            <mxPoint x="945" y="736" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Step 16: Server generates 32-bit seed & enters COUNTDOWN -->
+        <mxCell id="m16_loop" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#B45309;strokeWidth=1.8;rounded=4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="945" y="756" as="sourcePoint" />
+            <mxPoint x="945" y="794" as="targetPoint" />
             <Array as="points">
-              <mxPoint x="715" y="615" />
-              <mxPoint x="715" y="655" />
+              <mxPoint x="975" y="756" />
+              <mxPoint x="975" y="794" />
             </Array>
           </mxGeometry>
         </mxCell>
-
-        <!-- Message 14: Broadcast ROOM_START -->
-        <mxCell id="m14a" value="14. broadcast: ROOM_START { seed: 0x5F3759DF, countdownDurationMs: 3000, goalHeight: 1000 }" style="edgeStyle=none;html=1;strokeColor=#DC2626;strokeWidth=2;dashed=1;fontSize=11;fontColor=#991B1B;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="660" y="695" as="sourcePoint" />
-            <mxPoint x="370" y="695" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="m14b" value="14. broadcast: ROOM_START { seed: 0x5F3759DF, countdownDurationMs: 3000, goalHeight: 1000 }" style="edgeStyle=none;html=1;strokeColor=#DC2626;strokeWidth=2;dashed=1;fontSize=11;fontColor=#991B1B;" edge="1" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint x="665" y="695" as="sourcePoint" />
-            <mxPoint x="950" y="695" as="targetPoint" />
-          </mxGeometry>
+        <mxCell id="m16_note" value="&lt;b&gt;16. Room.canStart() &amp;amp; beginCountdown():&lt;/b&gt; Verify Host, 2–4 climbers, all isReady&lt;br&gt;seed = generateRandomSeed() (32-bit unsigned) &amp;bull; &lt;b&gt;phase = 'COUNTDOWN'&lt;/b&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=left;spacingLeft=8;spacingRight=6;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;rounded=6;fontSize=10;fontColor=#78350F;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="985" y="752" width="395" height="44" as="geometry" />
         </mxCell>
 
-        <!-- Deterministic Generation Notes / Executions -->
-        <mxCell id="m15_host" value="15. Mulberry32(0x5F3759DF)&lt;br&gt;generateObstaclePattern()&lt;br&gt;&lt;font color=&quot;#16A34A&quot;&gt;&lt;b&gt;Identical Layout Generated&lt;/b&gt;&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563EB;strokeWidth=1.5;fontSize=10;fontColor=#1E3A8A;rounded=4;" edge="1" parent="1">
+        <!-- Message 17: 3x 1s match:countdown ticks -->
+        <mxCell id="m17a_cd" value="17. 3&amp;times; (1s): emit 'match:countdown'&lt;br&gt;{ roomCode, secondsRemaining: 3..1, seed, targetHeight: 500 }" style="edgeStyle=none;html=1;strokeColor=#D97706;strokeWidth=1.8;dashed=1;fontSize=10;fontColor=#92400E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="370" y="730" as="sourcePoint" />
-            <mxPoint x="370" y="775" as="targetPoint" />
-            <Array as="points">
-              <mxPoint x="320" y="730" />
-              <mxPoint x="320" y="775" />
-            </Array>
+            <mxPoint x="945" y="822" as="sourcePoint" />
+            <mxPoint x="505" y="822" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m17b_cd" value="17. 3&amp;times; (1s): emit 'match:countdown'&lt;br&gt;{ roomCode, secondsRemaining: 3..1, seed, targetHeight: 500 }" style="edgeStyle=none;html=1;strokeColor=#D97706;strokeWidth=1.8;dashed=1;fontSize=10;fontColor=#92400E;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="945" y="822" as="sourcePoint" />
+            <mxPoint x="1400" y="822" as="targetPoint" />
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="m15_guest" value="15. Mulberry32(0x5F3759DF)&lt;br&gt;generateObstaclePattern()&lt;br&gt;&lt;font color=&quot;#16A34A&quot;&gt;&lt;b&gt;Identical Layout Generated&lt;/b&gt;&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#059669;strokeWidth=1.5;fontSize=10;fontColor=#065F46;rounded=4;" edge="1" parent="1">
+        <!-- Message 18: Broadcast match:started -->
+        <mxCell id="m18a_started" value="18. emit 'match:started' [phase = 'PLAYING']&lt;br&gt;{ roomCode, seed, targetHeight: 500, startTimestamp, config, room }" style="edgeStyle=none;html=1;strokeColor=#DC2626;strokeWidth=2;dashed=1;fontSize=10;fontColor=#991B1B;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="950" y="730" as="sourcePoint" />
-            <mxPoint x="950" y="775" as="targetPoint" />
-            <Array as="points">
-              <mxPoint x="1000" y="730" />
-              <mxPoint x="1000" y="775" />
-            </Array>
+            <mxPoint x="945" y="864" as="sourcePoint" />
+            <mxPoint x="505" y="864" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m18b_started" value="18. emit 'match:started' [phase = 'PLAYING']&lt;br&gt;{ roomCode, seed, targetHeight: 500, startTimestamp, config, room }" style="edgeStyle=none;html=1;strokeColor=#DC2626;strokeWidth=2;dashed=1;fontSize=10;fontColor=#991B1B;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="945" y="864" as="sourcePoint" />
+            <mxPoint x="1400" y="864" as="targetPoint" />
           </mxGeometry>
         </mxCell>
 
-        <!-- Final Box: Simultaneous Match Start -->
-        <mxCell id="match_start_box" value="&lt;b&gt;Match Countdown (3s Haptics) &amp;amp; Synchronized Climbing Gameplay Commences&lt;/b&gt;" style="shape=rect;html=1;whiteSpace=wrap;fillColor=#FEF2F2;strokeColor=#EF4444;strokeWidth=1.5;fontSize=12;fontColor=#991B1B;rounded=8;align=center;" vertex="1" parent="1">
-          <mxGeometry x="250" y="805" width="760" height="35" as="geometry" />
+        <!-- Step 19: Deterministic Generation Cards on Host & Guest -->
+        <mxCell id="m19_host_card" value="&lt;b&gt;19. Mulberry32(seed)&lt;/b&gt; &amp;rarr; &lt;b&gt;generateMountainSteps({ seed, targetHeight: 500, settings })&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#15803D&quot;&gt;&lt;b&gt;&amp;check; Bit-Identical 50-Step Mountain Route Generated (&amp;lt; 1ms)&lt;/b&gt;&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.6;rounded=6;fontSize=10;fontColor=#1E3A8A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="330" y="896" width="350" height="52" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m19_guest_card" value="&lt;b&gt;19. Mulberry32(seed)&lt;/b&gt; &amp;rarr; &lt;b&gt;generateMountainSteps({ seed, targetHeight: 500, settings })&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#15803D&quot;&gt;&lt;b&gt;&amp;check; Bit-Identical 50-Step Mountain Route Generated (&amp;lt; 1ms)&lt;/b&gt;&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.6;rounded=6;fontSize=10;fontColor=#065F46;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="896" width="350" height="52" as="geometry" />
+        </mxCell>
+
+        <!-- Final Banner: Synchronized Match Start -->
+        <mxCell id="match_start_box" value="&lt;b&gt;Synchronized 60fps Climbing Gameplay Commences (Authoritative timeLimitSec Timer Armed &amp;amp; Initial match:state Broadcast)&lt;/b&gt;" style="shape=rect;html=1;whiteSpace=wrap;fillColor=#FEF2F2;strokeColor=#EF4444;strokeWidth=1.8;fontSize=12;fontColor=#991B1B;rounded=8;align=center;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="330" y="972" width="1240" height="38" as="geometry" />
         </mxCell>
 
       </root>

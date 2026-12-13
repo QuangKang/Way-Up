@@ -1,0 +1,91 @@
+\section{System Architecture \& Behavioral Design}
+\label{sec:architecture_design}
+
+\subsection{Monorepo Layered Architecture \& Cloud/Mobile Topology}
+\textbf{Way Up!} is organized as an \texttt{npm} workspaces monorepo comprising three strictly typed packages that enforce separation of concerns between presentation, shared deterministic logic, and authoritative multiplayer state (Figure~\ref{fig:arch_deploy}):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Presentation, Hooks \& Local Services (\texttt{@climb/mobile} --- \texttt{apps/mobile}):} Built with React Native \texttt{0.88.1}, Expo SDK \texttt{58}, and React \texttt{19.3} (New Architecture enabled). Top-level screens (\texttt{LobbyScreen}, \texttt{WaitingRoomScreen}, \texttt{GameScreen}, \texttt{ResultsScreen}) and modals delegate network lifecycle to \texttt{useMultiplayerLobby.ts}, tactile feedback to \texttt{SoundService} / \texttt{HapticsService}, localization to \texttt{LanguageContext}, and local storage to \texttt{sqlite.ts} (\texttt{expo-sqlite} WAL)~\cite{expo_sdk58,react_native_088}.
+  \item \textbf{Shared Deterministic Core (\texttt{@climb/shared} --- \texttt{packages/shared}):} A zero-platform-dependency TypeScript package compiled into both client and server. It houses the 32-bit \texttt{Mulberry32} PRNG, the 500m dual-lane generator (\texttt{generateMountainSteps}, \texttt{evaluateHazardPhase}, \texttt{evaluateSummitBlizzard}), and all domain/Socket.IO contracts (\texttt{RoomState}, \texttt{Player}, \texttt{MatchSettings}, \texttt{CLIMBER\_COLORS}, \texttt{ClientToServerEvents}, \texttt{ServerToClientEvents}).
+  \item \textbf{Authoritative Real-Time Backend (\texttt{@climb/server} --- \texttt{apps/server}):} A Node.js + Express + Socket.IO \texttt{v4.7} server bound to \texttt{0.0.0.0:\textdollar PORT}~\cite{socketio_v4}. \texttt{index.ts} exposes \texttt{GET /health}, \texttt{GET /api/rooms}, and \texttt{GET /}, while \texttt{socketHandler.ts} dispatches typed room and match events onto the in-memory \texttt{RoomManager} singleton and per-lobby \texttt{Room} instances.
+\end{itemize}
+
+For production delivery (Figure~\ref{fig:arch_deploy}, Panel~B), \texttt{@climb/server} runs live on \textbf{Render} (\url{https://way-up.onrender.com})~\cite{render_cloud}. On the mobile side, \textbf{Expo EAS Build} (\texttt{preview} profile, running \texttt{eas-build-post-install} to compile \texttt{@climb/shared}) produces a standalone Android \texttt{.apk} (\texttt{com.hcmut.wayup}), while \textbf{Expo EAS Update} (\texttt{expo-updates \textasciitilde58.0.23}, \texttt{runtimeVersion: "appVersion"}, endpoint \url{https://u.expo.dev/6ef53575-c3bd-463f-a8ba-8595510d660e}) delivers cloud-hosted OTA JavaScript/asset bundles directly to physical iOS devices running Expo Go~\cite{expo_sdk58}.
+
+\reportfig{diagrams/architecture-deployment.png}{\textwidth}{Layered Monorepo Software Architecture (\texttt{@climb/mobile}, \texttt{@climb/shared}, \texttt{@climb/server}) and Cloud Deployment / EAS Build \& EAS Update Delivery Topology}{fig:arch_deploy}
+
+\subsection{Core Climbing Physics \& Deterministic Mulberry32 Generation}
+The climbing course spans \texttt{targetHeight = 500m} discretized into $50$ climbing steps of $\Delta h = 10\text{m}$ each (\texttt{index} $1 \dots 50$), preceded by a centered base terrace (\texttt{step-0} at $0\text{m}$, $x = 0.50$). Steps $1 \dots 50$ occupy strict dual lanes: \texttt{LEFT} ($x = 0.25$) or \texttt{RIGHT} ($x = 0.75$), partitioned into three altitude biomes:
+\[
+  \text{Biome}(h) =
+  \begin{cases}
+    \texttt{FOOTHILLS} & 0\text{m} \le h \le 150\text{m} \quad \text{\small (Snowy Granite + Icy Holds)}, \\
+    \texttt{CLIFFS}    & 150\text{m} < h \le 350\text{m} \quad \text{\small (Granite + Icy Holds + Falling Boulders)}, \\
+    \texttt{SUMMIT}    & 350\text{m} < h \le 500\text{m} \quad \text{\small (Granite + Ice + Boulders + Blizzard Gusts)}.
+  \end{cases}
+\]
+
+Table~\ref{tab:climb_physics} summarizes the exact gameplay mechanics implemented in \texttt{GameScreen.tsx} and \texttt{obstacleGenerator.ts}.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.2}
+  \caption{2-Lane Climbing Actions, Alpine Hold/Hazard Taxonomy, and Physics Parameters}
+  \label{tab:climb_physics}
+  \begin{tabularx}{\textwidth}{|L{0.22\textwidth}|L{0.18\textwidth}|L{0.23\textwidth}|Y|}
+    \hline
+    \textbf{Event / Hold Type} & \textbf{Biome Range} & \textbf{Altitude \& Score Delta} & \textbf{Control Lock, Timing \& Fairness Rules} \\ \hline
+    \textbf{Valid Lane Tap}\newline (\texttt{side === requiredTap}) & \texttt{0--500m} & $+1\text{ step}$ (\texttt{+10m}),\newline $+100\text{ pts}$ ($10 \times h$) & Parabolic hop (\texttt{0.125s}, \texttt{2.8m} arc); \texttt{climb\_step} light haptic; locks \texttt{FINISHED} at \texttt{500m}. \\ \hline
+    \textbf{Wrong-Side Tap}\newline (\texttt{side !== requiredTap}) & \texttt{0--500m} & $-2\text{ steps}$ (\texttt{-20m}, clamped $\ge 0\text{m}$) & \texttt{0.30s} input lock (\texttt{SLIP\_LOCK\_SEC}); emits \texttt{action: 'FALL'}; \texttt{slip\_fall} warning haptic. \\ \hline
+    \texttt{STATIC\_LEDGE}\newline (\emph{Snowy Rock Hold}) & \texttt{0--500m} & Safe resting hold & Wide inverted-triangle slate crag (\texttt{112px}); guaranteed at Step~1, Step~50, and below boulders. \\ \hline
+    \texttt{SLIPPERY\_LEDGE}\newline (\emph{Snowy Ice Hold}) & \texttt{0--500m}\newline (\texttt{enableIce}) & $-2\text{ steps}$ (\texttt{-20m}) if idle $\ge 0.75\text{s}$ & Narrower cyan hold (\texttt{82px}) with live grip bar; max streak $\le 2$; hold never disappears; \texttt{0.30s} lock on slip. \\ \hline
+    \texttt{FALLING\_ROCK}\newline (\emph{Decoupled Lane Boulder}) & \texttt{150--500m}\newline (\texttt{enableBoulders}) & $-3\text{ steps}$ (\texttt{-30m}) on same-lane contact & \texttt{1.0s} top-edge \texttt{ROCKFALL} warning $\to$ full-screen roll (\texttt{1.0--1.2s}); \texttt{0.45s} stun + \texttt{1.05s} invulnerability; $\le 4$ zones, spacing $\ge 9$ steps. \\ \hline
+    \texttt{GUST\_OF\_WIND}\newline (\emph{Summit Blizzard}) & \texttt{350--500m} & $0\text{m}$ (purely visual whiteout veil) & Synchronized snowstorm waves (\texttt{intensity} $\in [0, 0.55]$); $\ge 1$ gust guaranteed in Summit without unfair RNG knockback. \\ \hline
+  \end{tabularx}
+\end{table}
+
+To ensure bit-identical terrain across Android (Hermes), iOS (JavaScriptCore/Hermes), and Node.js (V8), \texttt{Mulberry32}~\cite{mulberry32_ettinger} operates strictly on 32-bit unsigned integers via \texttt{Math.imul} (Listing~\ref{lst:mulberry32}). Furthermore, \texttt{generateMountainSteps()} enforces three structural fairness invariants: (1) \textbf{Opposite-Lane Safe-Anchor:} whenever step $i$ is \texttt{FALLING\_ROCK}, its lane is forced opposite to step $i-1$ and step $i-1$ is converted to \texttt{STATIC\_LEDGE} (never overwriting a \texttt{GUST\_OF\_WIND}, preserving summit blizzards); (2) \textbf{Anti-Monotony:} \texttt{sameLaneStreak < 4} and \texttt{slipperyStreak <= 2}; and (3) \textbf{Stable Rule Toggles:} disabling \texttt{enableIce} or \texttt{enableBoulders} downgrades those steps to \texttt{STATIC\_LEDGE} \emph{after} PRNG rolls so all step coordinates remain invariant.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[caption={Deterministic 32-Bit Mulberry32 PRNG in \texttt{packages/shared/src/prng/mulberry32.ts}},label={lst:mulberry32}]
+export class Mulberry32 {
+  private state: number;
+  constructor(seed: number) {
+    this.state = seed >>> 0; // Force unsigned 32-bit state
+  }
+  public next(): number {
+    this.state = (this.state + 0x6d2b79f5) | 0;
+    let t = Math.imul(this.state ^ (this.state >>> 15), 1 | this.state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+}
+\end{lstlisting}
+\end{minipage}
+
+\subsection{Room Creation, Lobby Customization \& PRNG Seed Sync}
+Figure~\ref{fig:seq_seed_sync} details the end-to-end lobby handshake and seed distribution sequence. On startup, the client loads its persistent \texttt{DeviceIdentity} and \texttt{UserPreferences} from SQLite. Emitting \texttt{JOIN\_ROOM} without a \texttt{roomCode} creates a 4-character room in \texttt{WAITING} phase; guests join with the 4-character code, receive a unique \texttt{assignedColor} via \texttt{ROOM\_JOINED}, and trigger \texttt{ROOM\_UPDATED} (\texttt{'PLAYER\_JOINED'}) across all room sockets. While in \texttt{WAITING}, players may claim free swatches (\texttt{player:select\_color}), Host may adjust rules (\texttt{room:update\_settings}), and guests toggle \texttt{player:ready}. When Host emits \texttt{match:start}, \texttt{Room.beginCountdown()} generates the 32-bit \texttt{seed}, emits three 1-second \texttt{match:countdown} ticks, and broadcasts \texttt{match:started} so every client synthesizes the identical 500m route locally in $< 1\text{ms}$.
+
+\reportfig{diagrams/sequence-room-seed-sync.png}{\textwidth}{UML Sequence Diagram for SQLite Identity Load, Room Creation/Join, Pre-Game Customization, \texttt{3--2--1} Countdown, and Mulberry32 Seed Synchronization}{fig:seq_seed_sync}
+
+\subsection{Real-Time Action Validation, Anti-Cheat \& Summit Finish Sync}
+During \texttt{PLAYING} (Figure~\ref{fig:seq_action_val}), \texttt{GameScreen.tsx} applies hop and hazard physics locally at 60fps while throttling outbound \texttt{player:move} snapshots to \texttt{55ms} ($\sim$18.2Hz), flushing immediately on critical transitions (\texttt{FALL}, \texttt{STUN}, \texttt{FINISHED}). On the server, \texttt{Room.applyPlayerMove()} validates coordinates against a per-player \textbf{token-bucket upward velocity tracker} (\texttt{PlayerMoveTracker}):
+\[
+  A(t) = \min\!\Big(B_{\max},\; A_{\text{prev}} + R_{\text{refill}} \cdot \max(0, t - t_{\text{prev}})\Big), \qquad
+  0 < \Delta h \implies \Delta h \le \min(\Delta h_{\text{step}},\, A(t)),
+\]
+where $\Delta h_{\text{step}} = 60\text{m}$, $B_{\max} = 80\text{m}$, and $R_{\text{refill}} = 110\text{m/s}$ (\texttt{config.ts}). Legitimate burst tapping ($\sim$60--80m/s) plus Wi-Fi jitter passes smoothly, whereas spoofed teleport packets are rejected with \texttt{UPWARD\_TELEPORT\_REJECTED}. Accepted updates are fanned out at \texttt{20Hz} (\texttt{50ms}) via \texttt{match:state}. When a climber reaches \texttt{500m}, the server locks \texttt{status = 'FINISHED'} and \texttt{finishTimeMs = max(1, now - startedAt)}, broadcasting \texttt{PLAYER\_FINISHED} immediately while rivals continue climbing; meanwhile, the client runs a \texttt{300ms} finish-confirmation retry loop until \texttt{status === 'FINISHED'} is observed in server state.
+
+\reportfig{diagrams/sequence-action-validation.png}{\textwidth}{UML Sequence Diagram for 60fps Local Climb/Hazard Physics, $\sim$18Hz \texttt{player:move}, Server Token-Bucket Anti-Cheat, 20Hz \texttt{match:state}, and 500m Summit Finish Retry}{fig:seq_action_val}
+
+\subsection{Authoritative Online Room State Machine \& Edge-Case Recovery}
+Figure~\ref{fig:state_machine} models the complete \texttt{RoomPhase} state machine (\texttt{WAITING}, \texttt{COUNTDOWN}, \texttt{PLAYING}, \texttt{FINISHED}) in \texttt{Room.ts} and \texttt{socketHandler.ts}:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Countdown Abort (\texttt{COUNTDOWN\_ABORTED}):} If any climber disconnects or leaves during the 3-second countdown, \texttt{removePlayer()} clears active timers, resets player statuses to \texttt{IDLE}, promotes a new host if needed, and reverts the room to \texttt{WAITING}.
+  \item \textbf{Automatic Host Promotion (\texttt{HOST\_TRANSFERRED}):} Whenever the current host leaves a non-empty room in \texttt{WAITING}, \texttt{PLAYING}, or \texttt{FINISHED}, the next player in \texttt{Room.players} is promoted with \texttt{isHost = true, isReady = true}.
+  \item \textbf{Mid-Match Trailing Disconnect Completion:} If a trailing climber disconnects during \texttt{PLAYING} and all remaining climbers in the room have already reached \texttt{500m} (\texttt{areAllPlayersFinished() === true}), the server immediately finalizes the match (\texttt{ALL\_FINISHED}) rather than waiting for \texttt{timeLimitSec}.
+  \item \textbf{Collaborative Rematch \& Empty Disposal:} Any room member (Host or Guest) can emit \texttt{match:rematch} in \texttt{FINISHED}, calling \texttt{resetForRematch()} to return to \texttt{WAITING} (\texttt{seed = 0}, \texttt{height = 0}, Host \texttt{isReady = true}, Guests \texttt{isReady = false}). Whenever \texttt{players.size === 0} in any phase, \texttt{room.dispose()} clears all intervals/timeouts and \texttt{RoomManager} deletes the room code.
+\end{itemize}
+
+\reportfig{diagrams/state-machine.png}{\textwidth}{UML State Machine Diagram for Authoritative Online Room Lifecycle (\texttt{WAITING}, \texttt{COUNTDOWN}, \texttt{PLAYING}, \texttt{FINISHED}, Disconnect Recovery, and Rematch)}{fig:state_machine}

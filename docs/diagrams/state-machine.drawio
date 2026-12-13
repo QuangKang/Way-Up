@@ -1,0 +1,165 @@
+<mxfile host="Electron" modified="2026-12-13T18:38:00.000Z" agent="Antigravity" version="21.6.8" type="device">
+  <diagram id="state-machine-diagram" name="Online Room State Machine">
+    <mxGraphModel dx="1660" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1660" pageHeight="960" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title & Subtitle -->
+        <mxCell id="title" value="&lt;b&gt;UML STATE MACHINE DIAGRAM: AUTHORITATIVE ONLINE ROOM LIFECYCLE — WAY UP!&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="150" y="16" width="1360" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="&lt;b&gt;RoomPhase&lt;/b&gt; (&lt;font face=&quot;Courier New&quot;&gt;'WAITING' | 'COUNTDOWN' | 'PLAYING' | 'FINISHED'&lt;/font&gt;) in &lt;b&gt;apps/server/src/rooms/Room.ts&lt;/b&gt; &amp;amp; &lt;b&gt;socketHandler.ts&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#475569;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="150" y="44" width="1360" height="22" as="geometry" />
+        </mxCell>
+
+        <!-- INITIAL PSEUDOSTATE -->
+        <mxCell id="st_init" value="" style="ellipse;html=1;fillColor=#0F172A;strokeColor=#0F172A;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="30" y="218" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="st_init_lbl" value="&lt;b&gt;Start&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="16" y="252" width="60" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ===================================================================== -->
+        <!-- STATE 1: WAITING                                                      -->
+        <!-- ===================================================================== -->
+        <mxCell id="st_waiting" value="&lt;b&gt;WAITING&lt;/b&gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=34;collapsible=0;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontColor=#1E3A8A;fontSize=14;rounded=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="245" y="115" width="410" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="st_waiting_body" value="&lt;b&gt;entry /&lt;/b&gt; phase = 'WAITING'; countdownRemaining = null&lt;br&gt;&lt;b&gt;invariant /&lt;/b&gt; 1..4 players in Room; targetHeight = 500m&lt;hr size=&quot;1&quot; color=&quot;#93C5FD&quot;&gt;&lt;b&gt;Internal Lobby Transitions (emit ROOM_UPDATED):&lt;/b&gt;&lt;br&gt;&amp;bull; &lt;b&gt;JOIN_ROOM&lt;/b&gt; [players &amp;lt; 4] &amp;rarr; addPlayer(isReady=false), &lt;i&gt;'PLAYER_JOINED'&lt;/i&gt;&lt;br&gt;&amp;bull; &lt;b&gt;player:ready&lt;/b&gt; / SET_READY &amp;rarr; toggle isReady, &lt;i&gt;'READY_CHANGED'&lt;/i&gt;&lt;br&gt;&amp;bull; &lt;b&gt;player:select_color&lt;/b&gt; [color free] &amp;rarr; lock swatch, &lt;i&gt;'COLOR_CHANGED'&lt;/i&gt;&lt;br&gt;&amp;bull; &lt;b&gt;room:update_settings&lt;/b&gt; [isHost] &amp;rarr; ice/boulders/timer, &lt;i&gt;'SETTINGS_UPDATED'&lt;/i&gt;&lt;br&gt;&amp;bull; &lt;b&gt;disconnect / room:leave&lt;/b&gt; [size &amp;ge; 1]:&lt;br&gt;&amp;nbsp;&amp;nbsp;if wasHost &amp;rarr; promote next player (isHost=true, isReady=true), &lt;b&gt;&lt;i&gt;'HOST_TRANSFERRED'&lt;/i&gt;&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;else &amp;rarr; &lt;i&gt;'PLAYER_LEFT'&lt;/i&gt;" style="text;html=1;strokeColor=none;fillColor=#EFF6FF;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;whiteSpace=wrap;fontSize=10.5;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="st_waiting">
+          <mxGeometry y="34" width="410" height="211" as="geometry" />
+        </mxCell>
+
+        <!-- ===================================================================== -->
+        <!-- STATE 2: COUNTDOWN                                                    -->
+        <!-- ===================================================================== -->
+        <mxCell id="st_countdown" value="&lt;b&gt;COUNTDOWN&lt;/b&gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=34;collapsible=0;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontColor=#78350F;fontSize=14;rounded=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="995" y="115" width="415" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="st_countdown_body" value="&lt;b&gt;entry /&lt;/b&gt; phase = 'COUNTDOWN'; seed = generateRandomSeed() (32-bit);&lt;br&gt;&amp;nbsp;&amp;nbsp;countdownRemaining = 3; startedAt = null; resetPlayerPositions(false)&lt;br&gt;&lt;b&gt;do /&lt;/b&gt; Every 1000ms (3 &amp;rarr; 2 &amp;rarr; 1):&lt;br&gt;&amp;nbsp;&amp;nbsp;emit &lt;b&gt;'match:countdown'&lt;/b&gt; { roomCode, secondsRemaining, seed, targetHeight: 500 }&lt;br&gt;&amp;nbsp;&amp;nbsp;emit &lt;b&gt;'ROOM_UPDATED'&lt;/b&gt; (&lt;i&gt;'COUNTDOWN_STARTED'&lt;/i&gt; | &lt;i&gt;'COUNTDOWN_TICK'&lt;/i&gt;)&lt;hr size=&quot;1&quot; color=&quot;#FCD34D&quot;&gt;&lt;b&gt;Phase Guards:&lt;/b&gt;&lt;br&gt;&amp;bull; Rejects new JOIN_ROOM (&lt;i&gt;'GAME_ALREADY_STARTED'&lt;/i&gt;)&lt;br&gt;&amp;bull; Locks Ready, Color &amp;amp; Settings mutations (&lt;i&gt;'INVALID_ROOM_PHASE'&lt;/i&gt;)" style="text;html=1;strokeColor=none;fillColor=#FFFBEB;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;whiteSpace=wrap;fontSize=10.5;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="st_countdown">
+          <mxGeometry y="34" width="415" height="211" as="geometry" />
+        </mxCell>
+
+        <!-- ===================================================================== -->
+        <!-- STATE 3: PLAYING                                                      -->
+        <!-- ===================================================================== -->
+        <mxCell id="st_playing" value="&lt;b&gt;PLAYING (Wait-For-All Summit Race)&lt;/b&gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=34;collapsible=0;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#059669;strokeWidth=2;fontColor=#065F46;fontSize=14;rounded=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="485" width="470" height="285" as="geometry" />
+        </mxCell>
+        <mxCell id="st_playing_body" value="&lt;b&gt;entry /&lt;/b&gt; phase = 'PLAYING'; startedAt = Date.now(); countdownRemaining = null;&lt;br&gt;&amp;nbsp;&amp;nbsp;players.status = 'CLIMBING'; init moveTrackers (80m burst, 110m/s refill);&lt;br&gt;&amp;nbsp;&amp;nbsp;arm matchTimeout (settings.timeLimitSec &amp;times; 1000 ms)&lt;hr size=&quot;1&quot; color=&quot;#6EE7B7&quot;&gt;&lt;b&gt;do (Active Climbing &amp;amp; Summit Wait-For-All):&lt;/b&gt;&lt;br&gt;&amp;bull; &lt;b&gt;player:move&lt;/b&gt; &amp;rarr; applyPlayerMove() rejects &amp;gt;60m step / burst (&lt;i&gt;UPWARD_TELEPORT_REJECTED&lt;/i&gt;)&lt;br&gt;&amp;bull; Throttled &lt;b&gt;20Hz (50ms) 'match:state'&lt;/b&gt; fan-out to all room clients&lt;br&gt;&amp;bull; &lt;b&gt;Individual Summit Hit&lt;/b&gt; [height &amp;ge; 500m &amp;amp;&amp;amp; !areAllPlayersFinished()]:&lt;br&gt;&amp;nbsp;&amp;nbsp;lock status = 'FINISHED' &amp;amp; finishTimeMs = max(1, now - startedAt);&lt;br&gt;&amp;nbsp;&amp;nbsp;immediate 'match:state' + ROOM_UPDATED (&lt;b&gt;&lt;i&gt;'PLAYER_FINISHED'&lt;/i&gt;&lt;/b&gt;) while rivals keep climbing&lt;br&gt;&amp;bull; &lt;b&gt;Mid-Match Leave&lt;/b&gt; [size &amp;ge; 1 &amp;amp;&amp;amp; !areAllPlayersFinished()]:&lt;br&gt;&amp;nbsp;&amp;nbsp;if wasHost &amp;rarr; promote next host (&lt;b&gt;&lt;i&gt;'HOST_TRANSFERRED'&lt;/i&gt;&lt;/b&gt;), else &lt;i&gt;'PLAYER_LEFT'&lt;/i&gt;" style="text;html=1;strokeColor=none;fillColor=#ECFDF5;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;whiteSpace=wrap;fontSize=10.5;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="st_playing">
+          <mxGeometry y="34" width="470" height="251" as="geometry" />
+        </mxCell>
+
+        <!-- ===================================================================== -->
+        <!-- STATE 4: FINISHED                                                     -->
+        <!-- ===================================================================== -->
+        <mxCell id="st_finished" value="&lt;b&gt;FINISHED (Ranked Podium)&lt;/b&gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;startSize=34;collapsible=0;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#7C3AED;strokeWidth=2;fontColor=#4C1D95;fontSize=14;rounded=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="245" y="510" width="390" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="st_finished_body" value="&lt;b&gt;entry /&lt;/b&gt; phase = 'FINISHED'; clearTimers(); finishedAt = Date.now();&lt;br&gt;&amp;nbsp;&amp;nbsp;rank finishers by &lt;b&gt;finishTimeMs ASC&lt;/b&gt;, then unfinished by &lt;b&gt;height DESC&lt;/b&gt;;&lt;br&gt;&amp;nbsp;&amp;nbsp;winnerId = rankings[0]?.playerId ?? null&lt;hr size=&quot;1&quot; color=&quot;#C4B5FD&quot;&gt;&lt;b&gt;Broadcasts on Entry:&lt;/b&gt;&lt;br&gt;&amp;bull; Final &lt;b&gt;'match:state'&lt;/b&gt; + &lt;b&gt;'match:finished'&lt;/b&gt; { winnerId, reason, rankings, room }&lt;br&gt;&amp;bull; &lt;b&gt;'ROOM_UPDATED'&lt;/b&gt; (&lt;i&gt;'MATCH_FINISHED'&lt;/i&gt;)&lt;hr size=&quot;1&quot; color=&quot;#C4B5FD&quot;&gt;&lt;b&gt;Internal Leave [size &amp;ge; 1]:&lt;/b&gt;&lt;br&gt;&amp;bull; if wasHost &amp;rarr; promote next host (&lt;b&gt;&lt;i&gt;'HOST_TRANSFERRED'&lt;/i&gt;&lt;/b&gt;), else &lt;i&gt;'PLAYER_LEFT'&lt;/i&gt;" style="text;html=1;strokeColor=none;fillColor=#F5F3FF;align=left;verticalAlign=top;spacingLeft=10;spacingRight=8;spacingTop=6;whiteSpace=wrap;fontSize=10.5;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="st_finished">
+          <mxGeometry y="34" width="390" height="211" as="geometry" />
+        </mxCell>
+
+        <!-- FINAL PSEUDOSTATE: ROOM DISPOSED -->
+        <mxCell id="st_final_outer" value="" style="ellipse;html=1;fillColor=#FFFFFF;strokeColor=#DC2626;strokeWidth=2.5;" vertex="1" parent="1">
+          <mxGeometry x="855" y="846" width="38" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="st_final_inner" value="" style="ellipse;html=1;fillColor=#DC2626;strokeColor=none;" vertex="1" parent="1">
+          <mxGeometry x="864" y="855" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="st_final_lbl" value="&lt;b&gt;Room Disposed &amp;amp; Deleted&lt;/b&gt; — &lt;font color=&quot;#991B1B&quot;&gt;disconnect / room:leave [players.size === 0] &amp;rarr; room.dispose(); RoomManager.rooms.delete(code)&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=top;fontSize=11.5;fontColor=#7F1D1D;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="450" y="892" width="850" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ===================================================================== -->
+        <!-- TRANSITIONS                                                           -->
+        <!-- ===================================================================== -->
+
+        <!-- T1: Start -> WAITING -->
+        <mxCell id="tr_init_wait" value="&lt;b&gt;JOIN_ROOM&lt;/b&gt; (no roomCode)&lt;br&gt;/ createRoom() &amp;rarr; 4-char code&lt;br&gt;[Host: isHost=true, isReady=true]" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0F172A;strokeWidth=1.8;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#F8FAFC;fontFamily=Helvetica;exitX=1;exitY=0.5;entryX=0;entryY=0.49;" edge="1" source="st_init" target="st_waiting" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- T2: WAITING -> COUNTDOWN (Upper Parallel Arrow) -->
+        <mxCell id="tr_wait_cd" value="&lt;b&gt;match:start&lt;/b&gt; / ROOM_START&lt;br&gt;[requester === hostId &amp;amp;&amp;amp; 2 &amp;le; players &amp;le; 4 &amp;amp;&amp;amp; all isReady]&lt;br&gt;/ beginCountdown()" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#D97706;strokeWidth=2;fontSize=10.5;fontColor=#92400E;labelBackgroundColor=#FFFBEB;fontFamily=Helvetica;exitX=1;exitY=0.25;entryX=0;entryY=0.25;" edge="1" source="st_waiting" target="st_countdown" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- T3: COUNTDOWN -> WAITING (Lower Parallel Arrow: COUNTDOWN_ABORTED) -->
+        <mxCell id="tr_cd_wait_abort" value="&lt;b&gt;disconnect / room:leave&lt;/b&gt; [players.size &amp;ge; 1]&lt;br&gt;/ clearTimers(); players.status = 'IDLE' (+ host transfer if wasHost)&lt;br&gt;emit ROOM_UPDATED (&lt;b&gt;'COUNTDOWN_ABORTED'&lt;/b&gt;)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#DC2626;strokeWidth=1.8;dashed=1;fontSize=10;fontColor=#991B1B;labelBackgroundColor=#FEF2F2;fontFamily=Helvetica;exitX=0;exitY=0.76;entryX=1;entryY=0.76;" edge="1" source="st_countdown" target="st_waiting" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- T4: COUNTDOWN -> PLAYING -->
+        <mxCell id="tr_cd_play" value="&lt;b&gt;countdownRemaining === 0&lt;/b&gt; (3s elapsed)&lt;br&gt;/ transitionToPlaying(); emit &lt;b&gt;'match:started'&lt;/b&gt;&lt;br&gt;+ ROOM_UPDATED ('MATCH_STARTED') + 'match:state'" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#059669;strokeWidth=2.2;fontSize=10.5;fontColor=#065F46;labelBackgroundColor=#ECFDF5;fontFamily=Helvetica;exitX=0.77;exitY=1;entryX=0.47;entryY=0;" edge="1" source="st_countdown" target="st_playing" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- T5A: PLAYING -> FINISHED (Normal Wait-For-All Completion: ALL_FINISHED) -->
+        <mxCell id="tr_play_fin_all" value="&lt;b&gt;player:move&lt;/b&gt; [areAllPlayersFinished() === true]&lt;br&gt;/ finishMatch(&lt;b&gt;'ALL_FINISHED'&lt;/b&gt;) &amp;rarr; emit 'match:finished'" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#059669;strokeWidth=2;fontSize=10.5;fontColor=#065F46;labelBackgroundColor=#ECFDF5;fontFamily=Helvetica;exitX=0;exitY=0.2;entryX=1;entryY=0.13;" edge="1" source="st_playing" target="st_finished" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- T5B: PLAYING -> FINISHED (Time Limit Reached: TIME_LIMIT) -->
+        <mxCell id="tr_play_fin_time" value="&lt;b&gt;matchTimeout expires&lt;/b&gt; (elapsed &amp;ge; settings.timeLimitSec)&lt;br&gt;/ finishMatch(&lt;b&gt;'TIME_LIMIT'&lt;/b&gt;) &amp;rarr; emit 'match:finished'" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0284C7;strokeWidth=1.8;fontSize=10.5;fontColor=#075985;labelBackgroundColor=#F0F9FF;fontFamily=Helvetica;exitX=0;exitY=0.52;entryX=1;entryY=0.5;" edge="1" source="st_playing" target="st_finished" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- T5C: PLAYING -> FINISHED (Trailing Player Disconnects & Remaining Are All At 500m) -->
+        <mxCell id="tr_play_fin_disc" value="&lt;b&gt;disconnect / room:leave&lt;/b&gt; [size &amp;ge; 1 &amp;amp;&amp;amp; areAllPlayersFinished()]&lt;br&gt;(Trailing climber leaves while all remaining climbers are at 500m)&lt;br&gt;/ finishMatch(&lt;b&gt;'ALL_FINISHED'&lt;/b&gt;) &amp;rarr; emit 'match:finished'" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#D97706;strokeWidth=1.8;dashed=1;fontSize=10;fontColor=#92400E;labelBackgroundColor=#FFFBEB;fontFamily=Helvetica;exitX=0;exitY=0.84;entryX=1;entryY=0.88;" edge="1" source="st_playing" target="st_finished" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- T6: FINISHED -> WAITING (Rematch Reset) -->
+        <mxCell id="tr_fin_wait_rematch" value="&lt;b&gt;match:rematch&lt;/b&gt; [requester &amp;isin; room.players] (Host or Guest)&lt;br&gt;/ resetForRematch(): seed=0, height/score=0, status='IDLE',&lt;br&gt;Host isReady=true, Guests isReady=false &amp;rarr; &lt;b&gt;'REMATCH_RESET'&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#7C3AED;strokeWidth=2.2;fontSize=10.5;fontColor=#4C1D95;labelBackgroundColor=#F5F3FF;fontFamily=Helvetica;exitX=0.46;exitY=0;entryX=0.44;entryY=1;" edge="1" source="st_finished" target="st_waiting" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- T7: Empty Room Disposal Transitions (Routed cleanly via outer rails into bottom corridor) -->
+        <mxCell id="tr_disp_wait" value="[players.size === 0]" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#DC2626;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#991B1B;labelBackgroundColor=#F8FAFC;fontFamily=Helvetica;exitX=0;exitY=0.82;entryX=0;entryY=0.5;" edge="1" source="st_waiting" target="st_final_outer" parent="1">
+          <mxGeometry x="0.45" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="165" y="316" />
+              <mxPoint x="165" y="865" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="tr_disp_fin" value="disconnect / room:leave [players.size === 0]" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#DC2626;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#991B1B;labelBackgroundColor=#F8FAFC;fontFamily=Helvetica;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" source="st_finished" target="st_final_outer" parent="1">
+          <mxGeometry x="0.28" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="440" y="828" />
+              <mxPoint x="780" y="828" />
+              <mxPoint x="780" y="865" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="tr_disp_play" value="disconnect / room:leave [players.size === 0]" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#DC2626;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#991B1B;labelBackgroundColor=#F8FAFC;fontFamily=Helvetica;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" source="st_playing" target="st_final_outer" parent="1">
+          <mxGeometry x="-0.15" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1330" y="828" />
+              <mxPoint x="968" y="828" />
+              <mxPoint x="968" y="865" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="tr_disp_cd" value="[players.size === 0]" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#DC2626;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#991B1B;labelBackgroundColor=#F8FAFC;fontFamily=Helvetica;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" edge="1" source="st_countdown" target="st_final_outer" parent="1">
+          <mxGeometry x="0.48" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1615" y="238" />
+              <mxPoint x="1615" y="865" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,62 @@
+\section{Introduction, Problem Analysis \& Product Overview}
+\label{sec:introduction}
+
+\subsection{Problem Statement \& Mobile Multiplayer Friction}
+Real-time multiplayer mobile games designed for short social gatherings, campus breaks, and daily commutes frequently suffer from five recurring architectural and user-experience bottlenecks:
+\begin{enumerate}[leftmargin=1.6em,itemsep=3pt]
+  \item \textbf{High Onboarding Friction:} Mandatory OAuth or email registration barriers delay casual multiplayer sessions where friends simply want to open an app, share a short room code, and play within seconds.
+  \item \textbf{Unfair Procedural Terrain Across Clients:} Naive endless-runner and vertical-climbing prototypes generate obstacles independently on each device using unseeded \texttt{Math.random()}, causing players in the same match to face completely different hazard layouts, or stream bulky obstacle payloads continuously over mobile networks.
+  \item \textbf{Network Fragility \& Free-Tier Cloud Cold Starts:} Student and indie backends deployed on free-tier cloud containers (such as Render) spin down after 15 minutes of inactivity and require $\sim$45--55 seconds to wake up~\cite{render_cloud}. Many mobile games freeze on startup or become completely unusable when the backend is asleep or when Wi-Fi is unavailable.
+  \item \textbf{Abrupt First-Finisher Match Termination:} Multiplayer racing games that terminate the entire room the instant the first player crosses the finish line cut off trailing climbers mid-jump and fail to record complete 1st--4th elapsed finish times.
+  \item \textbf{Client-Side Coordinate Spoofing:} Trusting raw client coordinates without server-side velocity limits allows modified clients to teleport directly to the summit.
+\end{enumerate}
+
+\subsection{Product Overview: Way Up!}
+\textbf{Way Up!} is a cross-platform 2--4 player real-time vertical alpine mountain-climbing mobile game---paired with a 100\% offline 4-climber AI race mode---built as a strict TypeScript \texttt{npm} workspaces monorepo (\texttt{@climb/mobile}, \texttt{@climb/server}, and \texttt{@climb/shared}). Players race up a 500-meter, 50-hold dual-lane cliff face spanning three distinct alpine biomes (\emph{Rocky Foothills} \texttt{0--150m}, \emph{Steep Cliffs} \texttt{150--350m}, and \emph{Alpine Summit} \texttt{350--500m}) using tactile \texttt{LEFT} ($x = 0.25$) and \texttt{RIGHT} ($x = 0.75$) lane controls~\cite{expo_sdk58,react_native_088}.
+
+Every match---whether hosted live over Socket.IO WebSockets on Render (\url{https://way-up.onrender.com}) or launched locally in Airplane Mode against three deterministic AI bots (\texttt{FrostBot}, \texttt{CragHopper}, and \texttt{PeakRunner})---is driven by a shared 32-bit \texttt{Mulberry32} pseudo-random number generator (PRNG)~\cite{mulberry32_ettinger}. Transmitting a single unsigned 32-bit integer seed and compact \texttt{MatchSettings} object guarantees that every participant climbs a bit-identical mountain route while keeping network payloads minimal. Local guest profiles (\texttt{UUIDv4} and editable nickname), personal-best ascent logs, and bilingual (\emph{English} / \emph{Tiếng Việt}) audio/haptic preferences are persisted offline-first in an on-device \texttt{expo-sqlite} Write-Ahead Logging (WAL) database (\texttt{climb\_game.db})~\cite{sqlite_wal}.
+
+\subsection{Project Goals \& Engineering Scope}
+The engineering goals of \textbf{Way Up!} for CO3043 are:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Zero-Friction Multiplayer \& Solo Parity:} Deliver instant 4-character room creation/joining for 2--4 online players alongside an identical 4-climber offline race against configurable \texttt{EASY}, \texttt{MEDIUM}, and \texttt{HARD} AI bots.
+  \item \textbf{Provably Fair Deterministic Routes:} Guarantee 100\% completable seeds via Safe-Anchor generation invariants (an opposite-lane solid granite hold immediately precedes every falling-boulder chute, verified across 300 seeds by automated unit tests).
+  \item \textbf{Server Authority with 60fps Local Responsiveness:} Combine zero-latency client-side hop arcs with $\sim$18Hz throttled \texttt{player:move} snapshots, server token-bucket anti-cheat validation, 20Hz \texttt{match:state} ghost broadcasts~\cite{socketio_v4}, and Wait-For-All summit podium rankings.
+  \item \textbf{Cross-Platform Cloud \& Mobile Delivery:} Deploy a production cloud backend on Render with health wake-up endpoints, package a standalone installable Android \texttt{.apk} (\texttt{com.hcmut.wayup}) via Expo EAS Build, and publish over-the-air (OTA) bundles via EAS Update (\texttt{expo-updates}) for physical iOS devices running Expo Go~\cite{expo_sdk58}.
+\end{itemize}
+
+\subsection{Target Players \& User Personas}
+Table~\ref{tab:personas} outlines the three primary mobile player personas addressed by the product design.
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.22}
+  \caption{Target Player Personas and Product Value Mapping}
+  \label{tab:personas}
+  \begin{tabularx}{\textwidth}{|L{0.22\textwidth}|L{0.28\textwidth}|Y|}
+    \hline
+    \textbf{Persona} & \textbf{Context \& Pain Points} & \textbf{How \emph{Way Up!} Addresses Needs} \\ \hline
+    \textbf{1. Social Campus Racer}\newline
+    (\emph{2--4 Friends on Wi-Fi / 4G}) &
+    5-minute break between lectures; mixed Android and iOS phones; refuses sign-up forms. &
+    Instant \texttt{UUIDv4} guest profile, unambiguous 4-char room code (omitting \texttt{0/O/1/I}), unique 7-color climber swatches, and cross-platform Android \texttt{.apk} + iOS Expo Go play. \\ \hline
+    \textbf{2. Offline Commuter \& Speedrunner}\newline
+    (\emph{Subway / Airplane Mode}) &
+    Intermittent or zero cellular signal; wants competitive pacing and personal-best tracking. &
+    100\% local Offline AI Race against \texttt{FrostBot}, \texttt{CragHopper}, and \texttt{PeakRunner} with \texttt{Skip Wait} at 500m and SQLite WAL Top-10 \emph{Summit Logbook} sorted by score, altitude, and climb time. \\ \hline
+    \textbf{3. Bilingual Casual Player}\newline
+    (\emph{First-Time Mobile Gamer}) &
+    Prefers native Vietnamese UI labels and clear visual cues over complex multi-stick controls. &
+    One-tap \emph{English} $\leftrightarrow$ \emph{Tiếng Việt} localization, pure 2-button \texttt{LEFT}/\texttt{RIGHT} deck, bobbing directional hold arrows, illustrated \emph{How to Play} modal, and tactile haptic cues. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Key Architectural Differentiators}
+Compared to conventional mobile arcade prototypes, \textbf{Way Up!} introduces four cohesive technical differentiators:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \textbf{Shared Cross-Runtime TypeScript Core (\texttt{@climb/shared}):} Compiles identical \texttt{Mulberry32} bit-mixing, \texttt{generateMountainSteps}, and typed Socket.IO contracts into both Node.js and React Native bundles (automated during cloud builds via \texttt{eas-build-post-install}).
+  \item \textbf{Decoupled Non-Canceling Hazard Lifecycle:} Triggered falling boulders run in an independent \texttt{WARNING (1.0s)} $\to$ \texttt{FALLING} queue (\texttt{activeBouldersRef}) decoupled from camera step culling so fast climbers never see boulders vanish mid-drop.
+  \item \textbf{Wait-For-All Summit Protocol with 300ms Finish Confirmation:} Early finishers lock their exact \texttt{finishTimeMs} at \texttt{500m} and monitor live \texttt{X / N finished} progress (with automatic \texttt{300ms} idempotent finish retries under packet jitter) until all active climbers finish or \texttt{timeLimitSec} expires.
+  \item \textbf{Graceful Cold-Start \& Network-Loss Degradation:} Socket connection errors never block the UI; the top-right status pill transitions cleanly to \texttt{OFFLINE} while infinite background reconnection automatically restores \texttt{ONLINE} once Render wakes up.
+\end{enumerate}

@@ -1,0 +1,48 @@
+{\setstretch{1.12}
+\section*{Team Workload Distribution \& Contribution}
+\addcontentsline{toc}{section}{Team Workload Distribution \& Contribution}
+
+Table~\ref{tab:team_workload} summarizes the task ownership, codebase deliverables, workload distribution, and individual commitment across the two members of the \textbf{Way Up!} project team. Ownership was partitioned cleanly between the mobile client/offline persistence/cloud delivery stack and the shared deterministic PRNG/authoritative multiplayer server/automated testing stack, with joint collaboration on UML modeling, live two-device cloud benchmarking, and technical report authoring.
+
+\setlength{\intextsep}{6pt}
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.05}
+  \caption{Team Workload Distribution and Individual Commitment Matrix}
+  \label{tab:team_workload}
+  \begin{tabularx}{\textwidth}{|L{0.175\textwidth}|Y|C{0.09\textwidth}|C{0.115\textwidth}|}
+    \hline
+    \textbf{Member \& Student ID} &
+    \textbf{Assigned Responsibilities \& Verified Deliverables} &
+    \textbf{Workload Share} &
+    \textbf{Commitment / Completion} \\ \hline
+
+    \textbf{Tào Nguyễn Quang Khang}\newline
+    \texttt{ID: 2352499} &
+    \begin{itemize}[leftmargin=1.1em,nosep,topsep=1pt,itemsep=1pt]
+      \item \textbf{Mobile Client \& 60fps Gameplay (\texttt{@climb/mobile}):} Architected \texttt{App.tsx}, \texttt{LobbyScreen}, \texttt{WaitingRoomScreen}, \texttt{ResultsScreen}, and the 60fps \texttt{requestAnimationFrame} loop in \texttt{GameScreen.tsx} (2-lane tap physics, \texttt{0.75s} icy slip bar, decoupled lane boulders, summit blizzard veil, and pure React Native \texttt{MountainArtwork.tsx}).
+      \item \textbf{Offline AI Mode \& SQLite WAL Persistence:} Built the 3-bot local AI race engine (\texttt{FrostBot}, \texttt{CragHopper}, \texttt{PeakRunner} across \texttt{EASY}/\texttt{MEDIUM}/\texttt{HARD}), \texttt{sqlite.ts} (\texttt{climb\_game.db} WAL schema \& \texttt{idx\_records\_leaderboard}), \texttt{identityService.ts}, \texttt{scoreService.ts}, \texttt{preferencesService.ts}, bilingual \texttt{EN}/\texttt{VI} \texttt{i18n}, \texttt{SoundService}, and \texttt{HapticsService}.
+      \item \textbf{Resilience Fixes \& Cloud/Mobile Packaging:} Resolved mid-match \texttt{ROOM\_UPDATED} state resets and added the \texttt{300ms} summit finish-confirmation retry (\texttt{87ce4c1}); configured Render cloud hosting (\texttt{https://way-up.onrender.com}), Expo EAS Build (\texttt{.apk}), EAS Update (\texttt{expo-updates}), Draw.io diagrams, and LaTeX report.
+    \end{itemize} &
+    \textbf{50\%} &
+    \textbf{100\%} \\ \hline
+
+    \textbf{Phạm Minh Hiếu}\newline
+    \texttt{ID: 2352334} &
+    \begin{itemize}[leftmargin=1.1em,nosep,topsep=1pt,itemsep=1pt]
+      \item \textbf{Shared Deterministic Core (\texttt{@climb/shared}):} Implemented and verified the 32-bit \texttt{Mulberry32} PRNG (\texttt{mulberry32.ts}), the 500m dual-lane terrain generator (\texttt{generateMountainSteps}, Safe-Anchor opposite-lane fairness, $\ge 9$-step boulder spacing, wind-gust/boulder preservation fix \texttt{186fc58}), and shared TypeScript Socket.IO contracts.
+      \item \textbf{Authoritative Server \& Anti-Cheat (\texttt{@climb/server}):} Engineered \texttt{RoomManager.ts} (unambiguous 4-character codes omitting \texttt{0/O/1/I}), \texttt{Room.ts} (\texttt{WAITING} $\to$ \texttt{COUNTDOWN} $\to$ \texttt{PLAYING} $\to$ \texttt{FINISHED} lifecycle, unique colors, host-only settings, auto-host promotion, token-bucket anti-cheat, \texttt{20Hz} \texttt{match:state} fan-out, Wait-For-All ranking), and production Node build scripts (\texttt{baa5276}).
+      \item \textbf{Automated Unit \& Black-Box QA:} Authored all 55 automated unit tests (\texttt{mulberry32.test.ts}, \texttt{obstacleGenerator.test.ts}, \texttt{Room.test.ts}, \texttt{RoomManager.test.ts}), 46 EP/BVA/DT/ST black-box test cases (\texttt{blackbox-test-cases.md}), the multi-client Socket.IO test runner (\texttt{blackbox-api.mjs}), UML audit, and LaTeX report.
+    \end{itemize} &
+    \textbf{50\%} &
+    \textbf{100\%} \\ \hline
+
+    \textbf{Total (2 Members)} &
+    \textbf{End-to-End Monorepo, Cloud Deployment, Mobile Packaging, Automated QA \& Report} &
+    \textbf{100\%} &
+    \textbf{100\%} \\ \hline
+  \end{tabularx}
+\end{table}
+}

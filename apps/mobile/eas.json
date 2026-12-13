@@ -6,7 +6,8 @@
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "channel": "development"
     },
     "preview": {
       "distribution": "internal",
@@ -15,13 +16,15 @@
       },
       "env": {
         "EXPO_PUBLIC_SERVER_URL": "https://way-up.onrender.com"
-      }
+      },
+      "channel": "preview"
     },
     "production": {
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_SERVER_URL": "https://REPLACE_WITH_RENDER_URL.onrender.com"
-      }
+      },
+      "channel": "production"
     }
   },
   "submit": {

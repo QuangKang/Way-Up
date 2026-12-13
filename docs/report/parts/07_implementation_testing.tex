@@ -1,0 +1,95 @@
+\section{Implementation, Testing \& Deployment Verification}
+\label{sec:implementation_testing}
+
+\subsection{Key Technical Challenges \& Engineering Solutions}
+During end-to-end multi-device testing across physical Android and iOS handsets against the live Render backend, five subtle real-time and persistence edge cases surfaced and were systematically resolved in the codebase:
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=4pt]
+  \item \textbf{Eliminating Mid-Match Multiplayer State Resets on \texttt{ROOM\_UPDATED} (\texttt{GameScreen.tsx}):}
+  During online 3--4 player races, whenever one climber reached \texttt{500m} (\texttt{PLAYER\_FINISHED}) or a peer disconnected (\texttt{PLAYER\_LEFT}, \texttt{HOST\_TRANSFERRED}), the server broadcast a fresh \texttt{ROOM\_UPDATED} snapshot containing newly allocated \texttt{roomState} and \texttt{roomState.settings} object references. When the match-initialization \texttt{useEffect} depended directly on \texttt{steps} or object references, React re-ran initialization mid-climb and reset active climbers back to \texttt{0m}. We resolved this by memoizing \texttt{steps} strictly on primitive rule fields \texttt{(roomState.seed, targetHeight, enableBoulders, enableIce, timeLimitSec)}, referencing \texttt{stepsRef.current} inside the reset effect, and keying match initialization strictly on immutable match identity \texttt{(botDifficulty, isOffline, playerId, roomState.code, roomState.seed, roomState.startedAt)}.
+
+  \item \textbf{300ms Summit Finish-Confirmation Retry \& Server Idempotency (\texttt{GameScreen.tsx}, \texttt{Room.ts}):}
+  Because outbound \texttt{player:move} events are throttled to \texttt{55ms} ($\sim$18.2Hz) and campus Wi-Fi can experience brief packet stalls, a climber reaching \texttt{500m} could enter the local \texttt{Summit Reached!} state before confirmation arrived. \texttt{GameScreen.tsx} now flushes \texttt{\{ x: 200, height: targetHeight, action: 'IDLE', status: 'FINISHED' \}} immediately upon summit contact and runs a \texttt{300ms} retry interval until \texttt{livePlayers} or \texttt{roomState.players} confirms \texttt{status === 'FINISHED'}. On the backend, \texttt{Room.applyPlayerMove()} locks \texttt{finishTimeMs = max(1, now - startedAt)} on the first summit packet and rejects duplicate packets idempotently (\texttt{PLAYER\_NOT\_ACTIVE}), guaranteeing exact podium timestamps without double-broadcasts.
+
+  \item \textbf{Composite Trophy Leaderboard Ordering for Incomplete vs.\ Completed Runs (\texttt{db/scoreService.ts}):}
+  When a match expires via \texttt{TIME\_LIMIT} before a climber reaches \texttt{500m}, \texttt{ResultsScreen.tsx} stores \texttt{durationMs = 0} alongside the peak \texttt{height} and \texttt{score}. Sorting naively by \texttt{duration\_ms ASC} caused \texttt{0ms} partial climbs to sort ahead of completed runs at the same score tier. Introducing the composite index \texttt{idx\_records\_leaderboard} and the SQL \texttt{CASE WHEN duration\_ms IS NULL OR duration\_ms <= 0 THEN 1 ELSE 0 END ASC} clause ensures completed summit ascents always rank first by fastest time, followed by partial climbs by peak altitude.
+
+  \item \textbf{Preserving Summit Blizzard Zones Under Safe-Anchor Boulder Rules (\texttt{generator/obstacleGenerator.ts}):}
+  To keep boulders fair without lateral dodge buttons, \texttt{generateMountainSteps()} forces every \texttt{FALLING\_ROCK} at step $i$ onto the lane opposite step $i-1$ and converts step $i-1$ into a safe \texttt{STATIC\_LEDGE}. In rare seeds where a boulder rolled immediately above the summit's guaranteed \texttt{GUST\_OF\_WIND} step, that conversion overwrote the blizzard hazard. Adding the precondition \texttt{steps[i - 1]?.obstacleType !== 'GUST\_OF\_WIND'} before rolling \texttt{FALLING\_ROCK} preserved 100\% summit blizzard coverage across all 300 automated seed tests.
+
+  \item \textbf{Render Free-Tier Cold-Start Recovery \& Monorepo EAS Build / EAS Update Packaging:}
+  Render's free tier spins down idle containers after 15 minutes ($\sim$45--55s wake-up)~\cite{render_cloud}. Binding \texttt{@climb/server} to \texttt{0.0.0.0:\textdollar PORT} with \texttt{GET /health} and configuring \texttt{socket.io-client} with \texttt{reconnectionAttempts: Infinity} (\texttt{['websocket', 'polling']}) keeps the mobile UI responsive in Offline AI mode while automatically transitioning the top-right badge to \texttt{ONLINE} once the container wakes. For mobile packaging, a root \texttt{eas-build-post-install} hook compiles \texttt{@climb/shared} inside Expo's cloud worker before Gradle assembles the standalone Android \texttt{.apk} (\texttt{preview} profile in \texttt{eas.json}), while \texttt{expo-updates} publishes OTA bundles for iOS physical devices running Expo Go~\cite{expo_sdk58}.
+\end{enumerate}
+
+\subsection{Automated Unit, Black-Box API, Cloud Benchmark \& On-Device Verification}
+Quality assurance combines workspace-wide strict TypeScript verification, deterministic unit testing, black-box multi-client Socket.IO protocol testing, live Render cloud latency benchmarking, and two-device physical playtesting (Table~\ref{tab:test_suites}). All counts below reflect the actual test suites present and executed in this repository:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Strict Workspace Build \& Typecheck (\texttt{npm run build} \& \texttt{npm run typecheck}):} Compiles \texttt{@climb/shared} and \texttt{@climb/server} via \texttt{tsc} and type-checks \texttt{@climb/mobile} under \texttt{strict: true} and \texttt{noUncheckedIndexedAccess: true} with \textbf{0 compiler errors}.
+  \item \textbf{Automated Unit Test Suites (\texttt{npm test} via Node.js \texttt{node:test} + \texttt{tsx -\/-test}):} Executes \textbf{55 automated unit tests} across 4 test files (\textbf{55 passed, 0 failed}) covering PRNG determinism, 300-seed mountain generation invariants, room lifecycle/anti-cheat rules, and unambiguous room code management.
+  \item \textbf{Black-Box Functional \& Socket.IO API Suite (\texttt{docs/testing/}):} Specifies \textbf{46 black-box test cases (\texttt{TC-01}--\texttt{TC-46})} derived via Equivalence Partitioning (EP), Boundary Value Analysis (BVA), Decision Tables (DT), and State Transition (ST) modeling (\texttt{blackbox-test-cases.md}). The automated multi-client harness (\texttt{node docs/testing/blackbox-api.mjs}) executes and passes \textbf{41 / 41} protocol and domain cases (\textbf{0 failed}), while the remaining \textbf{5 on-device touch/SQLite UI cases} (\texttt{TC-07}, \texttt{TC-35}--\texttt{TC-38}) are verified within the \textbf{14-item Manual Two-Device Test Checklist (\texttt{MT-01}--\texttt{MT-14})} documented in \texttt{docs/A02\_TEST\_REPORT.md}.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4.5pt}
+  \renewcommand{\arraystretch}{1.18}
+  \caption{Verified Repository Test Suites, Execution Commands, and Pass Summary}
+  \label{tab:test_suites}
+  \begin{tabularx}{\textwidth}{|L{0.265\textwidth}|L{0.18\textwidth}|C{0.115\textwidth}|Y|}
+    \hline
+    \textbf{Test Suite / File Path} & \textbf{Command / Runner} & \textbf{Verified Result} & \textbf{Scope \& Key Assertions Verified} \\ \hline
+    \texttt{packages/shared/test/}\newline \texttt{mulberry32.test.ts} & \texttt{npm test}\newline (\texttt{tsx -\/-test}) & \textbf{10 / 10}\newline PASS & Golden reference float stream (\texttt{seed = 12345}), 100k range bounds $[0,1)$, 32-bit unsigned seed coercion, \texttt{nextInt}, \texttt{nextBoolean}, \texttt{pick}, Fisher--Yates \texttt{shuffle}. \\ \hline
+    \texttt{packages/shared/test/}\newline \texttt{obstacleGenerator.test.ts} & \texttt{npm test}\newline (\texttt{tsx -\/-test}) & \textbf{16 / 16}\newline PASS & Biome thresholds, periodic \texttt{SAFE/WARNING/ACTIVE} cycles, 300-seed validation of 51-step layout, opposite-lane Safe-Anchor granite ledges, $\ge 9$-step boulder spacing, summit gust preservation, rule-toggle coordinate stability. \\ \hline
+    \texttt{apps/server/test/}\newline \texttt{Room.test.ts} & \texttt{npm test}\newline (\texttt{tsx -\/-test}) & \textbf{19 / 19}\newline PASS & Host ready \& nickname trim, 4-player cap (\texttt{ROOM\_FULL}), unique 7-swatch color locking, host-only settings clamping (\texttt{60..300s}), fake-clock \texttt{3000ms} countdown \& abort, token-bucket anti-cheat rejection, 20Hz broadcast coalescing, Wait-For-All \texttt{finishTimeMs} ranking, \texttt{TIME\_LIMIT}, \texttt{resetForRematch}. \\ \hline
+    \texttt{apps/server/test/}\newline \texttt{RoomManager.test.ts} & \texttt{npm test}\newline (\texttt{tsx -\/-test}) & \textbf{10 / 10}\newline PASS & Singleton identity, 200-code uniqueness \& unambiguous alphabet (no \texttt{0/O/1/I}), case-insensitive lookup, \texttt{INVALID\_ROOM\_CODE}, \texttt{ROOM\_NOT\_FOUND}, auto-leave prior room, empty room disposal. \\ \hline
+    \texttt{docs/testing/}\newline \texttt{blackbox-api.mjs} & \texttt{node}\newline \texttt{blackbox-api.mjs} & \textbf{41 / 41}\newline PASS & Automated EP/BVA/DT/ST black-box verification across \texttt{TC-01}--\texttt{TC-46} over real Express HTTP + multi-client \texttt{socket.io-client} sockets (\texttt{0} failures; 5 physical touch/SQLite cases covered in \texttt{MT-01}--\texttt{MT-14}). \\ \hline
+    \texttt{docs/A02\_TEST\_REPORT.md}\newline (\texttt{MT-01}--\texttt{MT-14}) & Physical Android APK + iOS Expo Go & \textbf{14 / 14}\newline Checklist & Standalone Android \texttt{.apk} + iOS EAS Update OTA launch, Airplane-mode SQLite persistence \& 3-bot AI race, cross-internet Render 2--4 player race, Wait-For-All podium, rematch, and EN/VI toggle. \\ \hline
+  \end{tabularx}
+\end{table}
+
+Table~\ref{tab:cloud_benchmark} summarizes the live internet latency measurements recorded against the production Render deployment (\url{https://way-up.onrender.com}) in \texttt{docs/A02\_TEST\_REPORT.md}, confirming compliance with \texttt{NFR-03}.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.18}
+  \caption{Live Render Cloud Deployment Latency Benchmark (\url{https://way-up.onrender.com})}
+  \label{tab:cloud_benchmark}
+  \begin{tabularx}{\textwidth}{|L{0.34\textwidth}|C{0.18\textwidth}|Y|}
+    \hline
+    \textbf{Measured Cloud Operation} & \textbf{Observed Latency} & \textbf{Verification Details} \\ \hline
+    Warm \texttt{GET /health} HTTP Probe (5 samples) & \texttt{103.52 ms} min\newline \texttt{191.92 ms} median & All 5 probes returned \texttt{200 OK} (\texttt{mean = 277.31 ms}) with valid JSON \texttt{uptime} and \texttt{activeRooms} telemetry. \\ \hline
+    Socket.IO Host \texttt{JOIN\_ROOM} (Create Lobby ACK) & \texttt{199.73 ms} & Verified live room allocation, unique color assignment, and \texttt{ROOM\_JOINED} payload over WSS. \\ \hline
+    Socket.IO Guest \texttt{JOIN\_ROOM} \& \texttt{ROOM\_UPDATED} Fan-Out & \texttt{788.05 ms} ACK\newline \texttt{784.16 ms} fan-out & End-to-end two-client internet join handshake and roster broadcast well below the \texttt{1.0s} (\texttt{NFR-03}) threshold. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Requirements Traceability Matrix}
+Table~\ref{tab:traceability_matrix} maps every functional requirement (\texttt{FR-01}--\texttt{FR-12}) and use case (\texttt{UC-01}--\texttt{UC-06}) from Chapter~\ref{sec:functional_requirements} directly to its authoritative source modules and automated/manual test artifacts.
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.18}
+  \caption{End-to-End Requirements Traceability Matrix (\texttt{FR-01}--\texttt{FR-12})}
+  \label{tab:traceability_matrix}
+  \begin{tabularx}{\textwidth}{|L{0.08\textwidth}|L{0.095\textwidth}|L{0.46\textwidth}|Y|}
+    \hline
+    \textbf{Req.\ ID} & \textbf{Use Case} & \textbf{Primary Source Code Modules} & \textbf{Verification Artifacts (Unit / Black-Box / Manual)} \\ \hline
+    \texttt{FR-01} & \texttt{UC-01} & \texttt{apps/mobile/src/db/sqlite.ts}, \texttt{db/identityService.ts}, \texttt{App.tsx} & \texttt{TC-32}--\texttt{TC-36}, \texttt{MT-02}, \texttt{MT-03} \\ \hline
+    \texttt{FR-02} & \texttt{UC-02A} & \texttt{apps/server/src/rooms/RoomManager.ts}, \texttt{socketHandler.ts}, \texttt{useMultiplayerLobby.ts} & \texttt{RoomManager.test.ts}, \texttt{TC-14}, \texttt{TC-20}, \texttt{MT-06} \\ \hline
+    \texttt{FR-03} & \texttt{UC-02B} & \texttt{apps/server/src/rooms/Room.ts}, \texttt{RoomManager.ts}, \texttt{LobbyScreen.tsx} & \texttt{Room.test.ts}, \texttt{RoomManager.test.ts}, \texttt{TC-15}--\texttt{TC-19}, \texttt{TC-24}, \texttt{MT-07}, \texttt{MT-13} \\ \hline
+    \texttt{FR-04} & \texttt{UC-06} & \texttt{packages/shared/src/types/game.ts}, \texttt{Room.ts}, \texttt{WaitingRoomScreen.tsx} & \texttt{Room.test.ts}, \texttt{TC-42}--\texttt{TC-44}, \texttt{MT-06}, \texttt{MT-07} \\ \hline
+    \texttt{FR-05} & \texttt{UC-03} & \texttt{Room.ts} (\texttt{beginCountdown}), \texttt{packages/shared/src/prng/mulberry32.ts} & \texttt{mulberry32.test.ts}, \texttt{Room.test.ts}, \texttt{TC-01}--\texttt{TC-02}, \texttt{TC-21}--\texttt{TC-25}, \texttt{MT-08} \\ \hline
+    \texttt{FR-06} & \texttt{UC-03},\newline \texttt{UC-04} & \texttt{packages/shared/src/generator/\allowbreak obstacleGenerator.ts}, \texttt{apps/mobile/src/screens/GameScreen.tsx} & \texttt{obstacleGenerator.test.ts} (300 seeds), \texttt{TC-03}--\texttt{TC-13}, \texttt{MT-04}, \texttt{MT-09} \\ \hline
+    \texttt{FR-07} & \texttt{UC-03} & \texttt{apps/server/src/config.ts}, \texttt{Room.ts} (\texttt{applyPlayerMove}, \texttt{scheduleStateBroadcast}), \texttt{GameScreen.tsx} & \texttt{Room.test.ts}, \texttt{TC-26}--\texttt{TC-27}, \texttt{TC-46}, \texttt{MT-09} \\ \hline
+    \texttt{FR-08} & \texttt{UC-03},\newline \texttt{UC-05} & \texttt{GameScreen.tsx} (\texttt{300ms} retry \& Wait-For-All overlay), \texttt{Room.ts} (\texttt{areAllPlayersFinished}) & \texttt{Room.test.ts}, \texttt{TC-28}--\texttt{TC-30}, \texttt{MT-10} \\ \hline
+    \texttt{FR-09} & \texttt{UC-05} & \texttt{Room.ts} (\texttt{buildRankings}, \texttt{resetForRematch}), \texttt{ResultsScreen.tsx} & \texttt{Room.test.ts}, \texttt{TC-31}, \texttt{TC-45}, \texttt{MT-10}, \texttt{MT-11} \\ \hline
+    \texttt{FR-10} & \texttt{UC-04} & \texttt{OfflineSetupModal.tsx}, \texttt{App.tsx} (\texttt{startOfflinePractice}), \texttt{GameScreen.tsx} (3 AI bots) & \texttt{obstacleGenerator.test.ts}, \texttt{MT-04} \\ \hline
+    \texttt{FR-11} & \texttt{UC-05} & \texttt{apps/mobile/src/db/scoreService.ts}, \texttt{ResultsScreen.tsx}, \texttt{components/OfflineRecordsView.tsx} & \texttt{TC-37}--\texttt{TC-38}, \texttt{MT-05}, \texttt{MT-12} \\ \hline
+    \texttt{FR-12} & \texttt{UC-06} & \texttt{apps/mobile/src/db/preferencesService.ts}, \texttt{i18n/translations.ts}, \texttt{services/soundService.ts}, \texttt{haptics/hapticsService.ts}, \texttt{SettingsModal.tsx} & \texttt{npm run typecheck}, \texttt{MT-14} \\ \hline
+  \end{tabularx}
+\end{table}

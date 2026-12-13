@@ -1,0 +1,143 @@
+\section{Data Models, Persistence \& Communication Contracts}
+\label{sec:data_and_api}
+
+\subsection{Local Expo SQLite WAL Database (\texttt{climb\_game.db})}
+To guarantee full offline playability and zero-sign-up onboarding without relying on external cloud databases, the mobile client (\texttt{apps/mobile/src/db/sqlite.ts}) initializes an on-device \texttt{expo-sqlite} database named \texttt{climb\_game.db} configured in Write-Ahead Logging mode (\texttt{PRAGMA journal\_mode = WAL;})~\cite{sqlite_wal}. WAL mode ensures atomic, crash-safe transactions during rapid screen transitions or OS swipe-kills and separates concurrent read queries (such as opening the Top-10 Trophy Logbook) from background record writes.
+
+Table~\ref{tab:sqlite_schema} specifies the physical schema of all three SQLite tables (\texttt{device\_identity}, \texttt{local\_records}, and \texttt{user\_preferences}) alongside their domain invariants enforced by \texttt{identityService.ts}, \texttt{scoreService.ts}, and \texttt{preferencesService.ts} in \texttt{apps/mobile/src/db/}.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \renewcommand{\arraystretch}{1.18}
+  \caption{On-Device Expo SQLite WAL Schema Specification (\texttt{climb\_game.db})}
+  \label{tab:sqlite_schema}
+  \begin{tabularx}{\textwidth}{|L{0.18\textwidth}|L{0.21\textwidth}|L{0.23\textwidth}|Y|}
+    \hline
+    \textbf{Table} & \textbf{Column} & \textbf{SQLite Type \& Constraints} & \textbf{Domain Semantics \& Service Invariants} \\ \hline
+    \multirow{5}{=}{\texttt{device\_identity}\newline (\emph{Local Guest Profile})}
+      & \texttt{id} & \texttt{TEXT PRIMARY KEY NOT NULL} & Deterministic key \texttt{"identity\_<guest\_uuid>"}. \\ \cline{2-4}
+      & \texttt{guest\_uuid} & \texttt{TEXT NOT NULL UNIQUE} & RFC~4122 \texttt{UUIDv4} generated once via \texttt{expo-crypto}; acts as \texttt{playerId} online and offline. \\ \cline{2-4}
+      & \texttt{nickname} & \texttt{TEXT NOT NULL} & Trimmed \texttt{1--20} char display name (default \texttt{"Climber\_XXXX"} from UUID prefix). \\ \cline{2-4}
+      & \texttt{created\_at} & \texttt{INTEGER NOT NULL} & Unix epoch timestamp (\texttt{ms}) of first app launch. \\ \cline{2-4}
+      & \texttt{last\_active\_at} & \texttt{INTEGER NOT NULL} & Updated (\texttt{Date.now()}) on launch and nickname edits. \\ \hline
+    \multirow{8}{=}{\texttt{local\_records}\newline (\emph{Online \& Offline Ascent Logbook})}
+      & \texttt{id} & \texttt{TEXT PRIMARY KEY NOT NULL} & Unique run identifier \texttt{"rec\_<UUIDv4>"}. \\ \cline{2-4}
+      & \texttt{player\_id} & \texttt{TEXT NOT NULL} & Logical reference to \texttt{device\_identity.guest\_uuid} (decoupled without hard SQL FK). \\ \cline{2-4}
+      & \texttt{score} & \texttt{INTEGER NOT NULL} & Monotonic ascent score ($\text{round}(\text{height} \times 10)$, max \texttt{5000}). \\ \cline{2-4}
+      & \texttt{height} & \texttt{REAL NOT NULL} & Peak altitude reached in meters (\texttt{0.0--500.0m}). \\ \cline{2-4}
+      & \texttt{seed} & \texttt{INTEGER NOT NULL} & Unsigned 32-bit \texttt{Mulberry32} route seed of the match. \\ \cline{2-4}
+      & \texttt{duration\_ms} & \texttt{INTEGER NOT NULL} & Elapsed summit time in \texttt{ms} when \texttt{height >= 500}; stored as \texttt{0} for incomplete runs. \\ \cline{2-4}
+      & \texttt{recorded\_at} & \texttt{INTEGER NOT NULL} & Unix epoch timestamp (\texttt{ms}) when \texttt{ResultsScreen} saved the run. \\ \cline{2-4}
+      & \texttt{sync\_status} & \texttt{TEXT NOT NULL} & \texttt{'PENDING'} (default) or \texttt{'SYNCED'} for future cloud sync. \\ \hline
+    \multirow{5}{=}{\texttt{user\_preferences}\newline (\emph{Singleton App Settings})}
+      & \texttt{id} & \texttt{INTEGER PRIMARY KEY CHECK (id = 1)} & Enforces strictly one global row (\texttt{INSERT OR IGNORE} on boot). \\ \cline{2-4}
+      & \texttt{language} & \texttt{TEXT NOT NULL DEFAULT 'en'} & Active UI locale: \texttt{'en'} (\emph{English}) or \texttt{'vi'} (\emph{Tiếng Việt}). \\ \cline{2-4}
+      & \texttt{sound\_enabled} & \texttt{INTEGER NOT NULL DEFAULT 1} & Boolean flag (\texttt{1} / \texttt{0}) gating \texttt{SoundService} cues. \\ \cline{2-4}
+      & \texttt{haptics\_enabled} & \texttt{INTEGER NOT NULL DEFAULT 1} & Boolean flag (\texttt{1} / \texttt{0}) gating \texttt{HapticsService} feedback. \\ \cline{2-4}
+      & \texttt{preferred\_color} & \texttt{TEXT NOT NULL DEFAULT '\#EF4444'} & Default swatch from the 7 \texttt{CLIMBER\_COLORS} hex codes. \\ \hline
+  \end{tabularx}
+\end{table}
+
+Crucially, \texttt{local\_records} stores personal ascent results from \textbf{both} Online multiplayer races and Offline AI bot races (\texttt{ResultsScreen.tsx}), guarded by an in-memory \texttt{persistedMatchKeys} set keyed on \texttt{(mode, roomCode, seed, startedAt, playerId)} so React re-renders never insert duplicate rows. Three explicit SQLite B-tree indexes accelerate queries on \texttt{local\_records}:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item \texttt{idx\_records\_score ON local\_records(score DESC)} --- fast high-score lookup;
+  \item \texttt{idx\_records\_leaderboard ON local\_records(score DESC, height DESC, duration\_ms ASC, recorded\_at DESC)} --- composite index backing the Top-10 Trophy Logbook; and
+  \item \texttt{idx\_records\_sync ON local\_records(sync\_status)} --- O(log $N$) filtering of unsynced (\texttt{'PENDING'}) records.
+\end{enumerate}
+
+Listing~\ref{lst:leaderboard_sql} shows the exact Top-10 ranking query in \texttt{scoreService.ts} (\texttt{getBestLocalRecords}). Because timed-out climbs (\texttt{height < 500m}) record \texttt{duration\_ms = 0}, a naive \texttt{ORDER BY duration\_ms ASC} tie-breaker would erroneously place unfinished \texttt{0ms} runs above genuine completed summit times. The \texttt{CASE} expression ranks valid summit completions (\texttt{duration\_ms > 0}, bucket \texttt{0}) ahead of incomplete climbs (\texttt{duration\_ms <= 0}, bucket \texttt{1}) before sorting by fastest elapsed time (\texttt{duration\_ms ASC}) and recency (\texttt{recorded\_at DESC}).
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[caption={Composite Top-10 Summit Leaderboard Query in \texttt{apps/mobile/src/db/scoreService.ts}},label={lst:leaderboard_sql}]
+export async function getBestLocalRecords(limit = 10): Promise<LocalRecordRow[]> {
+  const db = await getDatabase();
+  return db.getAllAsync<LocalRecordRow>(
+    `SELECT * FROM local_records
+     ORDER BY score DESC,
+              height DESC,
+              CASE WHEN duration_ms IS NULL OR duration_ms <= 0 THEN 1 ELSE 0 END ASC,
+              duration_ms ASC,
+              recorded_at DESC
+     LIMIT ?;`,
+    [limit]
+  );
+}
+\end{lstlisting}
+\end{minipage}
+
+\subsection{Server In-Memory Multiplayer Domain Model}
+On the backend (\texttt{apps/server/src/rooms/}), active multiplayer lobbies are intentionally held in memory rather than persisted to disk because match lobbies are ephemeral (typically lasting 1--4 minutes) and require sub-millisecond state mutation at 20Hz. Figure~\ref{fig:erd} illustrates both the client-side SQLite physical schema and the server-side in-memory object graph:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{\texttt{RoomManager} Singleton:} Maintains \texttt{rooms: Map<string, Room>} and reverse lookup \texttt{playerRoomIndex: Map<string, string>} (\texttt{playerId $\to$ roomCode}). \texttt{generateRoomCode()} samples 4 characters from the 32-symbol unambiguous alphabet \texttt{ABCDEFGHJKLMNPQRSTUVWXYZ23456789} ($32^4 = 1{,}048{,}576$ codes, omitting visually confusable \texttt{0, O, 1, I}) and automatically removes rooms once \texttt{room.isEmpty} becomes true.
+  \item \textbf{\texttt{Room} (\texttt{RoomState}):} Encapsulates lobby identity and lifecycle state: \texttt{code}, \texttt{hostId}, \texttt{phase: 'WAITING' | 'COUNTDOWN' | 'PLAYING' | 'FINISHED'}, unsigned 32-bit \texttt{seed}, \texttt{targetHeight = 500}, \texttt{settings: MatchSettings} (\texttt{\{ enableBoulders, enableIce, timeLimitSec \}} clamped to \texttt{60..300s}), \texttt{countdownRemaining}, \texttt{createdAt}, \texttt{startedAt}, \texttt{finishedAt}, \texttt{winnerId}, \texttt{players: Map<string, Player>} (multiplicity \texttt{1..4} in \texttt{WAITING}; \texttt{2..4} required by \texttt{canStart()}), and internal \texttt{moveTrackers: Map<string, PlayerMoveTracker>} (\texttt{\{ lastMoveAt, lastHeight, burstAllowance \}}) for token-bucket anti-cheat enforcement.
+  \item \textbf{\texttt{Player}:} Tracks per-climber state synchronized to clients: \texttt{id}, \texttt{nickname} (trimmed, max 24 chars on server), \texttt{isHost}, \texttt{isReady}, unique \texttt{color} from the 7 \texttt{CLIMBER\_COLORS}, horizontal coordinate \texttt{x} (\texttt{0..400}, base \texttt{200}), \texttt{height} (\texttt{0..500m}), monotonic \texttt{score}, \texttt{status: 'IDLE' | 'CLIMBING' | 'STUNNED' | 'FINISHED'}, exact summit \texttt{finishTimeMs: number | null}, and \texttt{ping}.
+\end{itemize}
+
+\reportfig{diagrams/erd.png}{\textwidth}{Physical On-Device Expo SQLite WAL Schema (\texttt{climb\_game.db}) and Server In-Memory Multiplayer Domain Model (\texttt{RoomManager}, \texttt{Room}, \texttt{Player})}{fig:erd}
+
+\subsection{Socket.IO Bidirectional Event Contract \& Error Taxonomy}
+All WebSocket communication is strictly typed via shared TypeScript interfaces in \texttt{packages/shared/src/types/socket.ts} (\texttt{ClientToServerEvents} and \texttt{ServerToClientEvents}) and handled in \texttt{apps/server/src/socket/socketHandler.ts}~\cite{socketio_v4}. Interactive lobby mutations return synchronous acknowledgement callbacks (\texttt{SocketResponse<T> = \{ success: boolean, data?: T, error?: ErrorPayload \}}), whereas high-frequency gameplay packets (\texttt{player:move}, \texttt{match:state}) stream unacknowledged to avoid head-of-line blocking. Tables~\ref{tab:socket_c2s} and~\ref{tab:socket_s2c} document the complete protocol contract.
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.18}
+  \caption[Socket.IO Client-to-Server Event Contract]{Socket.IO Client $\to$ Server Event Contract (\texttt{packages/shared/src/types/socket.ts})}
+  \label{tab:socket_c2s}
+  \begin{tabularx}{\textwidth}{|L{0.20\textwidth}|L{0.32\textwidth}|L{0.14\textwidth}|Y|}
+    \hline
+    \textbf{Event Name (Alias)} & \textbf{Payload Schema} & \textbf{ACK} & \textbf{Server Validation \& State Transition} \\ \hline
+    \texttt{JOIN\_ROOM} & \texttt{\{ roomCode?, playerId, playerName, nickname?, preferredColor? \}} & \texttt{SocketResponse} & Creates new 4-char room if \texttt{roomCode} omitted; else uppercases/trims code, verifies \texttt{WAITING} \& capacity $< 4$, assigns unique color. \\ \hline
+    \texttt{player:select\_color} & \texttt{\{ roomCode, playerId, color \}} & \texttt{SocketResponse} & Requires \texttt{WAITING}, valid \texttt{CLIMBER\_COLORS} hex (\texttt{INVALID\_COLOR}), and swatch unclaimed (\texttt{COLOR\_ALREADY\_TAKEN}); broadcasts \texttt{COLOR\_CHANGED}. \\ \hline
+    \texttt{room:update\_settings} & \texttt{\{ roomCode, playerId, settings: Partial<MatchSettings> \}} & \texttt{SocketResponse} & Requires \texttt{WAITING} and \texttt{playerId === hostId} (\texttt{UNAUTHORIZED\_NOT\_HOST}); clamps \texttt{timeLimitSec} to \texttt{[60, 300]}; broadcasts \texttt{SETTINGS\_UPDATED}. \\ \hline
+    \texttt{player:ready}\newline (\texttt{SET\_READY}) & \texttt{\{ roomCode, playerId, isReady? \}} & \texttt{SocketResponse} & Requires \texttt{WAITING} (\texttt{INVALID\_ROOM\_PHASE}); Host remains ready (\texttt{true}); toggles Guest readiness and broadcasts \texttt{READY\_CHANGED}. \\ \hline
+    \texttt{match:start}\newline (\texttt{ROOM\_START}) & \texttt{\{ roomCode, playerId, targetHeight? \}} & \texttt{SocketResponse} & Requires \texttt{WAITING}, \texttt{playerId === hostId} (\texttt{UNAUTHORIZED\_NOT\_HOST}), $\ge 2$ climbers (\texttt{NOT\_ENOUGH\_PLAYERS}), and all \texttt{isReady} (\texttt{NOT\_ALL\_PLAYERS\_READY}); generates 32-bit \texttt{seed} and emits \texttt{COUNTDOWN\_STARTED}. \\ \hline
+    \texttt{player:move}\newline (\texttt{PLAYER\_INPUT}) & \texttt{\{ roomCode, playerId, x, height, action, status?, sequenceNumber?, clientTimestamp \}} & None (18Hz stream) & Requires \texttt{PLAYING} and climber not \texttt{FINISHED}; enforces token-bucket ceiling (\texttt{60m}/\texttt{80m}/\texttt{110m/s}); locks \texttt{finishTimeMs} at \texttt{500m}. \\ \hline
+    \texttt{match:rematch} & \texttt{\{ roomCode, playerId \}} & \texttt{SocketResponse} & Requires \texttt{FINISHED}; callable by any room member; resets room to \texttt{WAITING} (\texttt{seed = 0}, \texttt{height = 0}) via \texttt{REMATCH\_RESET}. \\ \hline
+    \texttt{room:leave}\newline (\texttt{LEAVE\_ROOM}) & \texttt{\{ roomCode, playerId \}} & None & Removes player, aborts countdown or finishes match if all remaining climbers finished, transfers host, or disposes empty room. \\ \hline
+    \texttt{PING} & \texttt{\{ clientTimestamp \}} & None & Updates player heartbeat and immediately replies with \texttt{PONG} carrying \texttt{serverTimestamp}. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.18}
+  \caption{Socket.IO Server $\to$ Client Broadcast Contract \& Typed Error Codes}
+  \label{tab:socket_s2c}
+  \begin{tabularx}{\textwidth}{|L{0.20\textwidth}|L{0.35\textwidth}|Y|}
+    \hline
+    \textbf{Event Name} & \textbf{Payload Schema} & \textbf{Trigger Condition \& Client Handling} \\ \hline
+    \texttt{ROOM\_JOINED} & \texttt{\{ room: RoomState, selfPlayerId, assignedColor \}} & Emitted unicast to joining socket upon room creation or join; hydrates \texttt{roomState} and active climber swatch. \\ \hline
+    \texttt{ROOM\_UPDATED} & \texttt{\{ room: RoomState, changeReason: RoomUpdateReason \}} & Broadcast to room across all 14 reasons (\texttt{PLAYER\_JOINED}, \texttt{PLAYER\_LEFT}, \texttt{READY\_CHANGED}, \texttt{SETTINGS\_UPDATED}, \texttt{COLOR\_CHANGED}, \texttt{PLAYER\_FINISHED}, \texttt{HOST\_TRANSFERRED}, \texttt{COUNTDOWN\_STARTED}, \texttt{COUNTDOWN\_TICK}, \texttt{COUNTDOWN\_ABORTED}, \texttt{MATCH\_STARTED}, \texttt{MATCH\_FINISHED}, \texttt{REMATCH\_RESET}, \texttt{NICKNAME\_UPDATED}). \\ \hline
+    \texttt{match:countdown} & \texttt{\{ roomCode, secondsRemaining, seed, targetHeight \}} & Emitted 3 times (\texttt{3, 2, 1} at 1000ms intervals); triggers \texttt{countdown\_tick} feedback and pre-warms target seed. \\ \hline
+    \texttt{match:started}\newline (\texttt{+ ROOM\_START}) & \texttt{\{ roomCode, seed, targetHeight, startTimestamp, config, room \}} & Emitted when countdown reaches 0; transitions clients to \texttt{GameScreen} and runs \texttt{generateMountainSteps(\{ seed, targetHeight: 500, settings \})}. \\ \hline
+    \texttt{match:state} & \texttt{\{ roomCode, serverTimestamp, elapsedMs, remainingMs?, players: SanitizedPlayerPosition[] \}} & Coalesced room broadcast capped at \texttt{20Hz} (\texttt{50ms}); drives 60fps rival ghost interpolation and authoritative HUD countdown clock. \\ \hline
+    \texttt{match:finished} & \texttt{\{ roomCode, winnerId, seed, targetHeight, durationMs, reason, rankings, room \}} & Emitted on \texttt{ALL\_FINISHED} (or \texttt{TARGET\_REACHED} / \texttt{TIME\_LIMIT}); transitions clients to \texttt{ResultsScreen} and triggers single-save SQLite logbook write. \\ \hline
+    \texttt{ERROR} & \texttt{\{ code: ErrorPayload['code'], message: string \}} & Typed error rejection across all 12 codes: \texttt{ROOM\_NOT\_FOUND}, \texttt{ROOM\_FULL}, \texttt{GAME\_ALREADY\_STARTED}, \texttt{NOT\_ENOUGH\_PLAYERS}, \texttt{NOT\_ALL\_PLAYERS\_READY}, \texttt{UNAUTHORIZED\_NOT\_HOST}, \texttt{COLOR\_ALREADY\_TAKEN}, \texttt{INVALID\_COLOR}, \texttt{INVALID\_ROOM\_CODE}, \texttt{INVALID\_ROOM\_PHASE}, \texttt{INVALID\_MOVE}, \texttt{INTERNAL\_ERROR}. \\ \hline
+    \texttt{PONG} & \texttt{\{ clientTimestamp, serverTimestamp \}} & Unicast latency probe response used by client diagnostics to compute live WebSocket RTT (\texttt{ms}). \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{REST / HTTP Health \& Diagnostics Endpoints}
+Alongside the Socket.IO server, \texttt{apps/server/src/index.ts} exposes three lightweight Express HTTP endpoints (Table~\ref{tab:http_endpoints}) configured with permissive CORS headers for mobile and cloud health monitoring. In production on Render (\url{https://way-up.onrender.com}), \texttt{GET /health} serves as both the container readiness probe and the pre-demo wake-up endpoint after 15-minute free-tier inactivity spin-downs~\cite{render_cloud}.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.18}
+  \caption{Express HTTP Endpoints Exposed by \texttt{@climb/server} (\texttt{apps/server/src/index.ts})}
+  \label{tab:http_endpoints}
+  \begin{tabularx}{\textwidth}{|L{0.16\textwidth}|L{0.11\textwidth}|L{0.39\textwidth}|Y|}
+    \hline
+    \textbf{Route} & \textbf{Method} & \textbf{JSON Response Schema} & \textbf{Operational Purpose} \\ \hline
+    \texttt{/health} & \texttt{GET} & \texttt{\{ status: "ok", uptime, timestamp, stats: \{ activeRooms, activePlayers \} \}} & Render container liveness check, cold-start wake-up trigger, and real-time concurrency telemetry (\texttt{200 OK}). \\ \hline
+    \texttt{/api/rooms} & \texttt{GET} & \texttt{\{ rooms: ActiveRoomSummary[] \}}\newline (\texttt{code, phase, playerCount, maxPlayers, targetHeight}) & Read-only diagnostic snapshot of active in-memory lobbies managed by \texttt{RoomManager}. \\ \hline
+    \texttt{/} & \texttt{GET} & \texttt{\{ name: "Way Up! Vertical Climbing Game Server", status: "RUNNING", port \}} & Root service metadata banner verifying deployment port binding (\texttt{0.0.0.0:\textdollar PORT}). \\ \hline
+  \end{tabularx}
+\end{table}

@@ -1,0 +1,35 @@
+\section{Conclusion \& Future Work}
+\label{sec:conclusion}
+
+\subsection{Summary of Delivered Engineering Artifacts}
+\textbf{Way Up!} fulfills all functional, architectural, non-functional, and deployment objectives of the \textbf{Mobile Application Development (CO3043)} project by delivering a production-deployed, cross-platform 2--4 player real-time vertical climbing mobile game paired with a 100\% offline 4-climber AI race mode. Table~\ref{tab:deliverables_summary} summarizes the verified project deliverables.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.2}
+  \caption{Summary of Delivered \textbf{Way Up!} Project Artifacts}
+  \label{tab:deliverables_summary}
+  \begin{tabularx}{\textwidth}{|L{0.27\textwidth}|Y|}
+    \hline
+    \textbf{Deliverable Category} & \textbf{Verified Artifact \& Access Details} \\ \hline
+    \textbf{Public Source Monorepo} & Strict TypeScript \texttt{npm} workspaces repository (\texttt{@climb/mobile}, \texttt{@climb/shared}, \texttt{@climb/server}) hosted at \url{https://github.com/QuangKang/Way-Up-} with zero committed secrets. \\ \hline
+    \textbf{Android Standalone Build} & Installable Android \texttt{.apk} (\texttt{com.hcmut.wayup}, zero dangerous OS permissions) built via Expo EAS Build (\texttt{preview} profile with monorepo \texttt{eas-build-post-install} hook). \\ \hline
+    \textbf{iOS Physical Device Delivery} & Cloud-hosted Over-The-Air (OTA) bundle via Expo EAS Update (\texttt{expo-updates}, endpoint \url{https://u.expo.dev/6ef53575-c3bd-463f-a8ba-8595510d660e}) playable on physical iPhones via Expo Go. \\ \hline
+    \textbf{Live Cloud Multiplayer Server} & Authoritative Node.js + Express + Socket.IO \texttt{v4.7} backend deployed on Render (\url{https://way-up.onrender.com}) with \texttt{GET /health} wake-up probe (\texttt{191.92ms} warm median RTT) and \texttt{GET /api/rooms}. \\ \hline
+    \textbf{Shared Deterministic Engine} & 32-bit \texttt{Mulberry32} PRNG and 500m, 50-hold dual-lane mountain generator enforcing Opposite-Lane Safe-Anchor ledges, ice grip timers, falling boulder spacing, and summit blizzard zones. \\ \hline
+    \textbf{Offline-First Persistence \& UX} & On-device \texttt{expo-sqlite} WAL database (\texttt{climb\_game.db}) storing \texttt{UUIDv4} guest identity, composite-indexed Top-10 ascent records (online \& offline), tactile haptics, and instant \emph{English} / \emph{Tiếng Việt} localization. \\ \hline
+    \textbf{Verification \& Documentation} & 55 passing unit tests, 46 black-box test cases (41 automated via \texttt{blackbox-api.mjs}), 14 on-device verification checks, 6 code-synchronized Draw.io UML/architecture diagrams, and this technical report. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Limitations \& Future Enhancements}
+While the current architecture achieves responsive 60fps mobile gameplay, fair deterministic racing, and resilient offline-first persistence, five concrete extensions represent natural next milestones:
+\begin{enumerate}[leftmargin=1.6em,itemsep=3pt]
+  \item \textbf{Cloud Global Leaderboard Synchronization:} Activate the existing \texttt{sync\_status} column (\texttt{'PENDING' $\to$ 'SYNCED'}) and \texttt{idx\_records\_sync} index in \texttt{local\_records} by adding an authenticated batch-upload REST endpoint backed by PostgreSQL so personal summit records synchronize to a global cross-device leaderboard whenever connectivity returns.
+  \item \textbf{Mid-Match Session Reattachment Window:} Currently, an abrupt mobile network drop during \texttt{PLAYING} removes the disconnected socket from \texttt{Room.players}. Indexing active match slots by the climber's persistent \texttt{guest\_uuid} with a 15-second grace timer would allow players surviving brief Wi-Fi handovers to resume climbing from their last validated altitude.
+  \item \textbf{Native Synthesized Audio Buffers:} Complement the crash-safe \texttt{HapticsService} actuator patterns in \texttt{SoundService} with lightweight preloaded \texttt{expo-audio} PCM cues (ice crackle, granite thud, wind howl, and summit fanfare) in standalone builds.
+  \item \textbf{Live Summit Spectator Camera:} Allow climbers who have already reached \texttt{500m} during the Wait-For-All phase to toggle a spectator camera following trailing rivals on the cliff face in real time rather than viewing only the static summit waiting banner.
+  \item \textbf{Daily Seeded Mountain Challenges:} Derive a deterministic global daily seed from the UTC calendar date (\texttt{YYYYMMDD}) alongside a server-verified replay log so solo climbers can compete asynchronously on the exact same daily mountain course.
+\end{enumerate}

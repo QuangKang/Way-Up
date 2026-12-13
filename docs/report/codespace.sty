@@ -1,0 +1,77 @@
+\ProvidesPackage{codespace}
+
+% Compatibility shim for xltabular 2025+ on LaTeX2e kernels prior to 2024-06
+\providecommand{\SuspendTagging}[1]{}
+\providecommand{\ResumeTagging}[1]{}
+\sloppy
+\emergencystretch=2em
+\AtBeginEnvironment{tabularx}{\linespread{1.0}\selectfont}
+\AtBeginEnvironment{xltabular}{\linespread{1.0}\selectfont}
+
+% Standard setup for Kendall & Kendall Fig. 2.16 Use-Case Specification tables
+\newcommand{\uctablesetup}{%
+  \setstretch{1.0}%
+  \scriptsize%
+  \renewcommand{\arraystretch}{1.14}%
+  \setlength{\tabcolsep}{4.5pt}%
+}
+
+% Safe figure inclusion macro: renders PNG/PDF if present, or a clean placeholder box while teammates are drafting
+\newcommand{\reportfig}[4]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{#1}{%
+      \includegraphics[width=#2]{#1}%
+    }{%
+      \fbox{\parbox[c][4.2cm][c]{0.92\textwidth}{\centering\footnotesize\textbf{[Diagram Pending Export]}\\[4pt]\texttt{\detokenize{#1}}\\[4pt]\emph{Export 300 DPI PNG from Draw.io (.drawio) into this path to render automatically.}}}%
+    }%
+    \caption{#3}
+    \label{#4}
+  \end{figure}%
+}
+
+% Options can be used to add more predefined colors
+% e.g.: dvipsnames, svgnames, x11names
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\RequirePackage[framemethod=tikz]{mdframed}
+\RequirePackage{listings}
+\RequirePackage{verbatim}
+
+% Configurations (safe pure-LaTeX listings without minted/-shell-escape requirement)
+\colorlet{codebackground}{magenta!6}
+\definecolor{codebasic}{RGB}{60,60,60}
+\definecolor{codeidentifier}{RGB}{0,0,0}
+\definecolor{codecomment}{RGB}{0,128,0}
+\definecolor{codestring}{RGB}{180,50,50}
+\definecolor{codekeyword}{RGB}{120,20,200}
+
+\lstdefinestyle{codeframe}{
+  float=H,
+  frame=lines,
+  backgroundcolor=\color{codebackground},
+}
+\lstdefinestyle{codestyle}{
+  basicstyle=\color{codebasic}\ttfamily\small,
+  identifierstyle=\color{codeidentifier},
+  commentstyle=\color{codecomment}\itshape,
+  stringstyle=\color{codestring},
+  keywordstyle=\color{codekeyword},
+  numbers=left,
+  numbersep=5pt,
+  numberstyle=\tiny,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2
+}
+\lstset{
+  style=codeframe,
+  style=codestyle
+}
+
+\mdfsetup{
+  leftline=false,
+  rightline=false,
+  backgroundcolor=codebackground,
+  nobreak=false
+}

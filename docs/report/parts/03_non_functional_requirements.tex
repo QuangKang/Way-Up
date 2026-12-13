@@ -1,0 +1,56 @@
+\section{Non-Functional Requirements \& Mobile Constraints}
+\label{sec:non_functional_requirements}
+
+\subsection{Mobile Platform \& Operational Constraints}
+Designing a real-time competitive reflex game for physical smartphones introduces five platform-specific constraints that directly shaped the architecture of \textbf{Way Up!}:
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=3pt]
+  \item \textbf{Short Burst Sessions \& Lifecycle Interruptions:} Mobile sessions frequently occur in 1--3 minute windows and can be interrupted by OS backgrounding, swipe-kills, or incoming calls. Matches are calibrated to 50 climbing steps (\texttt{500m} at \texttt{10m}/step, typically \texttt{20--45s} for skilled climbers) bounded by configurable \texttt{1m/2m/3m/5m} timers, while SQLite WAL mode commits identity, preference, and score writes atomically so force-closing never corrupts local data~\cite{sqlite_wal}.
+  \item \textbf{Wireless Jitter \& Cloud Free-Tier Cold Starts:} Campus Wi-Fi and 4G networks exhibit variable round-trip latency and burst packet delivery, while Render's free-tier container spins down after 15 minutes of idle traffic ($\sim$45--55s cold wake-up on the initial request)~\cite{render_cloud}. Consequently, \texttt{useMultiplayerLobby.ts} configures \texttt{socket.io-client} with \texttt{transports: ['websocket', 'polling']}, \texttt{timeout: 20000}, and \texttt{reconnectionAttempts: Infinity} (\texttt{1.5--5.0s} backoff). Connection errors transition the UI non-destructively to \texttt{DISCONNECTED} (\texttt{OFFLINE}) so Offline AI races remain immediately playable while background reconnection recovers automatically once \texttt{/health} wakes the container.
+  \item \textbf{60fps Frame Budget \& Battery Efficiency:} Triggering full React component tree reconciliations on every animation frame or network packet causes JavaScript thread stalls and excessive battery drain. \texttt{GameScreen.tsx} isolates mutable climb coordinates, parabolic hop arcs, \texttt{0.75s} ice-slip timers, active boulder trajectories, snow streaks, and rival ghost lerp state inside \texttt{useRef} structures driven by a single \texttt{requestAnimationFrame} loop (\texttt{dt} clamped to $[0.001, 0.05]\text{s}$), culling off-screen holds outside $[\text{cameraHeight} - 24\text{m}, \text{cameraHeight} + \text{FOV} + 16\text{m}]$ and rendering holds/avatars from lightweight native \texttt{View} primitives without heavy WebGL shaders~\cite{react_native_088}.
+  \item \textbf{Dual-Thumb Touch Ergonomics \& Screen Aspect Ratios:} Modern Android and iOS handsets span diverse viewport aspect ratios, notches, and home-indicator insets. All screens reside inside \texttt{SafeAreaView}, dynamically measure arena dimensions via \texttt{onLayout}, and dedicate the bottom deck to two large, high-contrast \texttt{50/50} \texttt{LEFT} and \texttt{RIGHT} press zones triggered on \texttt{onPressIn} (eliminating release-delay latency).
+  \item \textbf{Strict Least-Privilege Security Boundary:} Standalone Android \texttt{.apk} installations prompt user distrust when apps request unnecessary OS permissions. \texttt{apps/mobile/app.json} requests zero dangerous permissions (no camera, microphone, location, contacts, or external storage), relying solely on standard internet sockets, app-sandboxed \texttt{expo-sqlite}, and vibration (\texttt{expo-haptics}).
+\end{enumerate}
+
+\subsection{Measurable Non-Functional Requirements Specification}
+Table~\ref{tab:nfr_spec} defines the quantitative non-functional targets and their verification mechanisms in the codebase.
+
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4.5pt}
+  \renewcommand{\arraystretch}{1.16}
+  \caption{Measurable Non-Functional Requirements (NFR) Matrix}
+  \label{tab:nfr_spec}
+  \begin{tabularx}{\textwidth}{|L{0.08\textwidth}|L{0.19\textwidth}|L{0.33\textwidth}|Y|}
+    \hline
+    \textbf{ID} & \textbf{Quality Attribute} & \textbf{Quantitative Target / Metric} & \textbf{Architectural Enforcement \& Verification} \\ \hline
+    \texttt{NFR-01} & \textbf{Client Frame Rate \& Touch Latency} &
+    60fps local render target ($\le 16.67\text{ms}$ frame budget); $0\text{ms}$ network wait on tap response (\texttt{onPressIn}). &
+    Single \texttt{requestAnimationFrame} loop in \texttt{GameScreen.tsx} with \texttt{useRef} physics state and viewport hold culling (\texttt{visibleSteps}). \\ \hline
+    \texttt{NFR-02} & \textbf{Network Bandwidth \& Tick Rates} &
+    Client outbound $\le 18.2\text{Hz}$ (\texttt{MOVE\_EMIT\_INTERVAL\_MS = 55ms}); Server fan-out capped at \texttt{20Hz} (\texttt{50ms}). &
+    Trailing-edge move throttle in \texttt{GameScreen.tsx} (immediate flush on \texttt{FALL}/\texttt{STUN}/\texttt{FINISHED}) +\newline \texttt{Room.scheduleStateBroadcast()}. \\ \hline
+    \texttt{NFR-03} & \textbf{Cloud Latency (Warm Render)} &
+    HTTP \texttt{/health} median RTT $< 250\text{ms}$; Socket room create/join fan-out $< 1.0\text{s}$ across internet. &
+    Verified live against \url{https://way-up.onrender.com}: \texttt{/health} min \texttt{103.52ms}, median \texttt{191.92ms}; room create ACK \texttt{199.73ms}. \\ \hline
+    \texttt{NFR-04} & \textbf{Deterministic Cross-OS Parity} &
+    100\% bit-identical 51-step terrain across Android, iOS, and Node.js in $< 1\text{ms}$ per seed. &
+    32-bit integer \texttt{Math.imul} \texttt{Mulberry32} PRNG; verified by golden-value \& 300-seed invariant tests in \texttt{@climb/shared}. \\ \hline
+    \texttt{NFR-05} & \textbf{Server Anti-Cheat Integrity} &
+    Reject 100\% of upward jumps $> 60\text{m}$/packet or sustained climb rates $> 110\text{m/s}$ (\texttt{80m} burst cap). &
+    Per-player token bucket (\texttt{PlayerMoveTracker}) in \texttt{Room.applyPlayerMove()}; verified by \texttt{Room.test.ts} and \texttt{TC-46}. \\ \hline
+    \texttt{NFR-06} & \textbf{Offline Availability \& Persistence} &
+    100\% offline feature availability for identity, settings, 3-bot AI race, and Top-10 logbook; 0 duplicate saves. &
+    \texttt{expo-sqlite} WAL (\texttt{climb\_game.db}), composite index \texttt{idx\_records\_leaderboard}, and \texttt{persistedMatchKeys} deduplication set. \\ \hline
+    \texttt{NFR-07} & \textbf{Type Safety \& Code Hygiene} &
+    0 TypeScript compiler errors under \texttt{strict: true} and \texttt{noUncheckedIndexedAccess: true}; 0 committed secrets. &
+    Enforced across all 3 workspaces via \texttt{npm run typecheck}; \texttt{.gitignore} excludes \texttt{.env}, \texttt{*.db}, \texttt{*.apk}, and keystores. \\ \hline
+    \texttt{NFR-08} & \textbf{Cross-Platform Portability} &
+    Android 8.0+ standalone \texttt{.apk} (\texttt{com.hcmut.wayup}) + iOS physical phones via Expo Go SDK 58 \& EAS Update. &
+    Configured via \texttt{apps/mobile/eas.json} (\texttt{preview} APK + channels) and \texttt{app.json} (\texttt{expo-updates} OTA endpoint). \\ \hline
+    \texttt{NFR-09} & \textbf{Bilingual Accessibility} &
+    100\% UI string coverage in \emph{English} (\texttt{en}) and \emph{Tiếng Việt} (\texttt{vi}) with instant in-place switching. &
+    Typed \texttt{TranslationStrings} dictionary in \texttt{translations.ts} consumed via \texttt{LanguageContext} and persisted in SQLite. \\ \hline
+  \end{tabularx}
+\end{table}

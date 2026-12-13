@@ -1,158 +1,216 @@
-<mxfile host="Electron" modified="2026-11-19T02:46:00.000Z" agent="Antigravity" version="21.6.8" type="device">
+<mxfile host="Electron" modified="2026-12-13T18:30:00.000Z" agent="Antigravity" version="21.6.8" type="device">
   <diagram id="erd-diagram" name="Entity-Relationship Diagram">
-    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#F8FAFC" math="0" shadow="0">
+    <mxGraphModel dx="1600" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="960" background="#FFFFFF" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
-        <!-- Title -->
-        <mxCell id="title" value="&lt;b&gt;ENTITY-RELATIONSHIP DIAGRAM (ERD): VERTICAL CLIMBING MOBILE GAME&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=16;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
-          <mxGeometry x="180" y="25" width="800" height="30" as="geometry" />
+        <!-- Title & Subtitle -->
+        <mxCell id="title" value="&lt;b&gt;ENTITY-RELATIONSHIP &amp;amp; IN-MEMORY STATE SCHEMA — WAY UP!&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="200" y="18" width="1200" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Offline-First Client Persistence (&lt;b&gt;Expo SQLite WAL: climb_game.db&lt;/b&gt;) &amp;amp; Authoritative Multiplayer Room State (&lt;b&gt;@climb/server&lt;/b&gt; &amp;amp; &lt;b&gt;@climb/shared&lt;/b&gt;)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#475569;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="200" y="46" width="1200" height="22" as="geometry" />
         </mxCell>
 
-        <!-- CONTAINER 1: Local Storage Boundary (Expo SQLite) -->
-        <mxCell id="boundary_local" value="&lt;b&gt;LOCAL STORAGE BOUNDARY (Client: Expo SQLite &amp;amp; Secure Storage)&lt;/b&gt;" style="shape=rect;html=1;verticalAlign=top;fontStyle=1;whiteSpace=wrap;align=center;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=2;dashed=1;rounded=10;fontSize=13;fontColor=#1E3A8A;spacingTop=12;" vertex="1" parent="1">
-          <mxGeometry x="40" y="80" width="500" height="680" as="geometry" />
+        <!-- CONTAINER 1: Local Storage Boundary (Expo SQLite WAL) -->
+        <mxCell id="boundary_local" value="&lt;b&gt;LOCAL STORAGE BOUNDARY (Client: Expo SQLite WAL — climb_game.db)&lt;/b&gt;" style="shape=rect;html=1;verticalAlign=top;fontStyle=1;whiteSpace=wrap;align=center;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;dashed=1;rounded=10;fontSize=13;fontColor=#1E3A8A;spacingTop=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="35" y="82" width="690" height="845" as="geometry" />
         </mxCell>
 
         <!-- CONTAINER 2: Server State Boundary (Node.js In-Memory State) -->
-        <mxCell id="boundary_server" value="&lt;b&gt;SERVER / IN-MEMORY ROOM STATE (Node.js &amp;amp; Socket.IO Server)&lt;/b&gt;" style="shape=rect;html=1;verticalAlign=top;fontStyle=1;whiteSpace=wrap;align=center;fillColor=#F8FAFC;strokeColor=#475569;strokeWidth=2;dashed=1;rounded=10;fontSize=13;fontColor=#0F172A;spacingTop=12;" vertex="1" parent="1">
-          <mxGeometry x="610" y="80" width="520" height="680" as="geometry" />
+        <mxCell id="boundary_server" value="&lt;b&gt;SERVER IN-MEMORY STATE BOUNDARY (@climb/server RoomManager &amp;amp; @climb/shared)&lt;/b&gt;" style="shape=rect;html=1;verticalAlign=top;fontStyle=1;whiteSpace=wrap;align=center;fillColor=#F8FAFC;strokeColor=#475569;strokeWidth=2;dashed=1;rounded=10;fontSize=13;fontColor=#0F172A;spacingTop=12;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="875" y="82" width="690" height="845" as="geometry" />
+        </mxCell>
+
+        <!-- RoomManager Index Pill -->
+        <mxCell id="mgr_note" value="&lt;b&gt;RoomManager (Singleton)&lt;/b&gt; — &lt;font face=&quot;Courier New&quot;&gt;rooms: Map&amp;lt;code, Room&amp;gt;&lt;/font&gt; &amp;bull; &lt;font face=&quot;Courier New&quot;&gt;playerRoomIndex: Map&amp;lt;playerId, code&amp;gt;&lt;/font&gt;" style="shape=rect;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#E2E8F0;strokeColor=#64748B;strokeWidth=1.5;rounded=6;fontSize=11;fontColor=#1E293B;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="905" y="118" width="630" height="28" as="geometry" />
         </mxCell>
 
         <!-- TABLE 1: device_identity (SQLite) -->
-        <mxCell id="tbl_identity" value="&lt;b&gt;device_identity&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748B&quot;&gt;(Guest Authentication Profile)&lt;/font&gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=12;rounded=6;" vertex="1" parent="1">
-          <mxGeometry x="90" y="140" width="400" height="180" as="geometry" />
+        <mxCell id="tbl_identity" value="&lt;b&gt;device_identity&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px;font-weight:normal;&quot;&gt;(Guest Climber Profile — apps/mobile/src/db/sqlite.ts)&lt;/font&gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=6;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=12;rounded=6;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="65" y="125" width="630" height="178" as="geometry" />
         </mxCell>
-        <mxCell id="row_id_1" value="&lt;b&gt;uuid&lt;/b&gt; : TEXT [PK, RFC 4122 UUIDv4]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_identity">
-          <mxGeometry y="40" width="400" height="28" as="geometry" />
+        <mxCell id="row_id_1" value="&lt;b&gt;id&lt;/b&gt; : TEXT NOT NULL [PK, &quot;identity_&amp;lt;guest_uuid&amp;gt;&quot;]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_identity">
+          <mxGeometry y="42" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_id_2" value="&lt;b&gt;display_name&lt;/b&gt; : TEXT [Default: &quot;Climber_XXXX&quot;]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_identity">
-          <mxGeometry y="68" width="400" height="28" as="geometry" />
+        <mxCell id="row_id_2" value="&lt;b&gt;guest_uuid&lt;/b&gt; : TEXT NOT NULL UNIQUE [RFC 4122 UUIDv4 via expo-crypto]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#1D4ED8;fontFamily=Helvetica;" vertex="1" parent="tbl_identity">
+          <mxGeometry y="68" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_id_3" value="&lt;b&gt;created_at&lt;/b&gt; : INTEGER [Unix Timestamp ms]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_identity">
-          <mxGeometry y="96" width="400" height="28" as="geometry" />
+        <mxCell id="row_id_3" value="&lt;b&gt;nickname&lt;/b&gt; : TEXT NOT NULL [1..20 chars trimmed, Default: &quot;Climber_XXXX&quot;]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_identity">
+          <mxGeometry y="94" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_id_4" value="&lt;b&gt;last_active_at&lt;/b&gt; : INTEGER [Unix Timestamp ms]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_identity">
-          <mxGeometry y="124" width="400" height="28" as="geometry" />
+        <mxCell id="row_id_4" value="&lt;b&gt;created_at&lt;/b&gt; : INTEGER NOT NULL [Unix Epoch Timestamp ms]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_identity">
+          <mxGeometry y="120" width="630" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="row_id_5" value="&lt;b&gt;last_active_at&lt;/b&gt; : INTEGER NOT NULL [Unix Epoch Timestamp ms]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_identity">
+          <mxGeometry y="146" width="630" height="26" as="geometry" />
         </mxCell>
 
         <!-- TABLE 2: local_records (SQLite) -->
-        <mxCell id="tbl_records" value="&lt;b&gt;local_records&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748B&quot;&gt;(Offline Practice &amp;amp; History Scores)&lt;/font&gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=12;rounded=6;" vertex="1" parent="1">
-          <mxGeometry x="90" y="420" width="400" height="280" as="geometry" />
+        <mxCell id="tbl_records" value="&lt;b&gt;local_records&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px;font-weight:normal;&quot;&gt;(Offline &amp;amp; Online Personal Ascent Logbook — Single-Save Deduplicated)&lt;/font&gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=6;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=12;rounded=6;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="65" y="365" width="630" height="334" as="geometry" />
         </mxCell>
-        <mxCell id="row_rec_1" value="&lt;b&gt;id&lt;/b&gt; : TEXT [PK, Prefix: &quot;rec_&quot;]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_records">
-          <mxGeometry y="40" width="400" height="26" as="geometry" />
+        <mxCell id="row_rec_1" value="&lt;b&gt;id&lt;/b&gt; : TEXT NOT NULL [PK, &quot;rec_&amp;lt;UUIDv4&amp;gt;&quot;]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_records">
+          <mxGeometry y="42" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_rec_2" value="&lt;b&gt;player_id&lt;/b&gt; : TEXT [FK -&gt; device_identity.uuid]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#2563EB;" vertex="1" parent="tbl_records">
-          <mxGeometry y="66" width="400" height="26" as="geometry" />
+        <mxCell id="row_rec_2" value="&lt;b&gt;player_id&lt;/b&gt; : TEXT NOT NULL [Logical Ref &amp;rarr; device_identity.guest_uuid; no SQL FK]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#1D4ED8;fontFamily=Helvetica;" vertex="1" parent="tbl_records">
+          <mxGeometry y="68" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_rec_3" value="&lt;b&gt;score&lt;/b&gt; : INTEGER [Total Climb Points]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_records">
-          <mxGeometry y="92" width="400" height="26" as="geometry" />
+        <mxCell id="row_rec_3" value="&lt;b&gt;score&lt;/b&gt; : INTEGER NOT NULL [Total Climb Points = max(score, round(height &amp;times; 10))]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_records">
+          <mxGeometry y="94" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_rec_4" value="&lt;b&gt;peak_height&lt;/b&gt; : REAL [Max Vertical Metres Reached]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_records">
-          <mxGeometry y="118" width="400" height="26" as="geometry" />
+        <mxCell id="row_rec_4" value="&lt;b&gt;height&lt;/b&gt; : REAL NOT NULL [Vertical Altitude Reached: 0..500m]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_records">
+          <mxGeometry y="120" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_rec_5" value="&lt;b&gt;seed&lt;/b&gt; : INTEGER [32-bit PRNG Level Seed]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_records">
-          <mxGeometry y="144" width="400" height="26" as="geometry" />
+        <mxCell id="row_rec_5" value="&lt;b&gt;seed&lt;/b&gt; : INTEGER NOT NULL [32-bit Unsigned Mulberry32 Mountain Seed]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_records">
+          <mxGeometry y="146" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_rec_6" value="&lt;b&gt;rank&lt;/b&gt; : INTEGER [Final Placement: 1..4]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_records">
-          <mxGeometry y="170" width="400" height="26" as="geometry" />
+        <mxCell id="row_rec_6" value="&lt;b&gt;duration_ms&lt;/b&gt; : INTEGER NOT NULL [Summit Climb Time ms; 0 if Partial Ascent]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_records">
+          <mxGeometry y="172" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_rec_7" value="&lt;b&gt;duration_ms&lt;/b&gt; : INTEGER [Run Time Elapsed ms]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_records">
-          <mxGeometry y="196" width="400" height="26" as="geometry" />
+        <mxCell id="row_rec_7" value="&lt;b&gt;recorded_at&lt;/b&gt; : INTEGER NOT NULL [Unix Epoch Timestamp ms]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_records">
+          <mxGeometry y="198" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_rec_8" value="&lt;b&gt;played_at&lt;/b&gt; : INTEGER [Timestamp ms]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_records">
-          <mxGeometry y="222" width="400" height="26" as="geometry" />
+        <mxCell id="row_rec_8" value="&lt;b&gt;sync_status&lt;/b&gt; : TEXT NOT NULL ['PENDING' | 'SYNCED']" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#15803D;fontFamily=Helvetica;" vertex="1" parent="tbl_records">
+          <mxGeometry y="224" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_rec_9" value="&lt;b&gt;sync_status&lt;/b&gt; : TEXT ['PENDING' | 'SYNCED']" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#15803D;" vertex="1" parent="tbl_records">
-          <mxGeometry y="248" width="400" height="26" as="geometry" />
+        <mxCell id="row_rec_idx1" value="&lt;b&gt;INDEX&lt;/b&gt; idx_records_score (score DESC)" style="text;html=1;strokeColor=none;fillColor=#F1F5F9;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10.5;fontColor=#334155;fontFamily=Helvetica;" vertex="1" parent="tbl_records">
+          <mxGeometry y="250" width="630" height="26" as="geometry" />
         </mxCell>
-
-        <!-- TABLE 3: Room (Server In-Memory) -->
-        <mxCell id="tbl_room" value="&lt;b&gt;Room&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748B&quot;&gt;(Server Lobby &amp;amp; Match State)&lt;/font&gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;rounded=6;" vertex="1" parent="1">
-          <mxGeometry x="660" y="140" width="420" height="220" as="geometry" />
+        <mxCell id="row_rec_idx2" value="&lt;b&gt;INDEX&lt;/b&gt; idx_records_leaderboard (score DESC, height DESC, duration_ms ASC, recorded_at DESC)" style="text;html=1;strokeColor=none;fillColor=#F1F5F9;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10.5;fontColor=#0F766E;fontFamily=Helvetica;" vertex="1" parent="tbl_records">
+          <mxGeometry y="276" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_room_1" value="&lt;b&gt;room_code&lt;/b&gt; : VARCHAR(4) [PK, e.g. &quot;K7B9&quot;]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_room">
-          <mxGeometry y="40" width="420" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="row_room_2" value="&lt;b&gt;host_uuid&lt;/b&gt; : VARCHAR(36) [UUID of Lobby Creator]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_room">
-          <mxGeometry y="66" width="420" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="row_room_3" value="&lt;b&gt;random_seed&lt;/b&gt; : BIGINT [32-bit unsigned PRNG Seed]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#B45309;" vertex="1" parent="tbl_room">
-          <mxGeometry y="92" width="420" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="row_room_4" value="&lt;b&gt;status&lt;/b&gt; : VARCHAR ['LOBBY' | 'STARTING' | 'PLAYING' | 'GAME_OVER']" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_room">
-          <mxGeometry y="118" width="420" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="row_room_5" value="&lt;b&gt;created_at&lt;/b&gt; : BIGINT [Unix Timestamp ms]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_room">
-          <mxGeometry y="144" width="420" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="row_room_6" value="&lt;b&gt;started_at&lt;/b&gt; : BIGINT [Match Start Epoch ms, Nullable]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_room">
-          <mxGeometry y="170" width="420" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="row_room_7" value="&lt;b&gt;goal_height&lt;/b&gt; : INTEGER [Target Metres, Default: 1000]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_room">
-          <mxGeometry y="196" width="420" height="24" as="geometry" />
+        <mxCell id="row_rec_idx3" value="&lt;b&gt;INDEX&lt;/b&gt; idx_records_sync (sync_status)" style="text;html=1;strokeColor=none;fillColor=#F1F5F9;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10.5;fontColor=#334155;fontFamily=Helvetica;" vertex="1" parent="tbl_records">
+          <mxGeometry y="302" width="630" height="26" as="geometry" />
         </mxCell>
 
-        <!-- TABLE 4: RoomPlayer (Server In-Memory) -->
-        <mxCell id="tbl_room_player" value="&lt;b&gt;RoomPlayer&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#64748B&quot;&gt;(Active Participant in Lobby/Match)&lt;/font&gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;rounded=6;" vertex="1" parent="1">
-          <mxGeometry x="660" y="440" width="420" height="260" as="geometry" />
+        <!-- TABLE 3: user_preferences (SQLite Singleton) -->
+        <mxCell id="tbl_prefs" value="&lt;b&gt;user_preferences&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px;font-weight:normal;&quot;&gt;(Singleton Localization, Tactile &amp;amp; Climber Color Preferences)&lt;/font&gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=6;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontColor=#1E3A8A;fontSize=12;rounded=6;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="65" y="728" width="630" height="178" as="geometry" />
         </mxCell>
-        <mxCell id="row_rp_1" value="&lt;b&gt;room_code&lt;/b&gt; : VARCHAR(4) [FK -&gt; Room.room_code]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#475569;" vertex="1" parent="tbl_room_player">
-          <mxGeometry y="40" width="420" height="24" as="geometry" />
+        <mxCell id="row_pref_1" value="&lt;b&gt;id&lt;/b&gt; : INTEGER [PK, CHECK (id = 1) — Enforced Singleton Row]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_prefs">
+          <mxGeometry y="42" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_rp_2" value="&lt;b&gt;player_uuid&lt;/b&gt; : VARCHAR(36) [PK, Client Guest UUID]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_room_player">
-          <mxGeometry y="64" width="420" height="24" as="geometry" />
+        <mxCell id="row_pref_2" value="&lt;b&gt;language&lt;/b&gt; : TEXT NOT NULL [Default: 'en' | 'vi' — Bilingual i18n]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_prefs">
+          <mxGeometry y="68" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_rp_3" value="&lt;b&gt;display_name&lt;/b&gt; : VARCHAR(50) [Player Nickname]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_room_player">
-          <mxGeometry y="88" width="420" height="24" as="geometry" />
+        <mxCell id="row_pref_3" value="&lt;b&gt;sound_enabled&lt;/b&gt; : INTEGER NOT NULL [Default: 1 (Boolean 0 | 1)]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_prefs">
+          <mxGeometry y="94" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_rp_4" value="&lt;b&gt;color&lt;/b&gt; : VARCHAR(7) [Hex: #EF4444, #3B82F6, #10B981, #F59E0B]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_room_player">
-          <mxGeometry y="112" width="420" height="24" as="geometry" />
+        <mxCell id="row_pref_4" value="&lt;b&gt;haptics_enabled&lt;/b&gt; : INTEGER NOT NULL [Default: 1 (Boolean 0 | 1)]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_prefs">
+          <mxGeometry y="120" width="630" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="row_rp_5" value="&lt;b&gt;is_ready&lt;/b&gt; : BOOLEAN [Player Readiness]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_room_player">
-          <mxGeometry y="136" width="420" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="row_rp_6" value="&lt;b&gt;is_host&lt;/b&gt; : BOOLEAN [Lobby Ownership]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_room_player">
-          <mxGeometry y="160" width="420" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="row_rp_7" value="&lt;b&gt;current_y&lt;/b&gt; : FLOAT [Current Vertical Climbing Position]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_room_player">
-          <mxGeometry y="184" width="420" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="row_rp_8" value="&lt;b&gt;score&lt;/b&gt; : INTEGER [Real-time Match Points]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_room_player">
-          <mxGeometry y="208" width="420" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="row_rp_9" value="&lt;b&gt;status&lt;/b&gt; : VARCHAR ['WAITING' | 'READY' | 'CLIMBING' | 'FALLEN' | 'FINISHED']" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;" vertex="1" parent="tbl_room_player">
-          <mxGeometry y="232" width="420" height="26" as="geometry" />
+        <mxCell id="row_pref_5" value="&lt;b&gt;preferred_color&lt;/b&gt; : TEXT NOT NULL [Default: '#EF4444' &amp;isin; CLIMBER_COLORS (7)]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#B45309;fontFamily=Helvetica;" vertex="1" parent="tbl_prefs">
+          <mxGeometry y="146" width="630" height="26" as="geometry" />
         </mxCell>
 
-        <!-- RELATIONSHIP 1: device_identity 1 to 0..* local_records -->
-        <mxCell id="rel_local" value="&lt;b&gt;1&lt;/b&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;stores offline scores&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;b&gt;0..*&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563EB;strokeWidth=2;fontSize=11;fontColor=#1E3A8A;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;" edge="1" source="tbl_identity" target="tbl_records" parent="1">
+        <!-- TABLE 4: Room (Server In-Memory) -->
+        <mxCell id="tbl_room" value="&lt;b&gt;Room&lt;/b&gt; (serializes to &lt;b&gt;RoomState&lt;/b&gt;)&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px;font-weight:normal;&quot;&gt;(Authoritative Lobby, Countdown &amp;amp; Match Engine — apps/server/src/rooms/Room.ts)&lt;/font&gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=6;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#475569;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;rounded=6;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="905" y="158" width="630" height="336" as="geometry" />
+        </mxCell>
+        <mxCell id="row_room_1" value="&lt;b&gt;code&lt;/b&gt; : string [PK, 4-char A–Z/2–9 omitting 0, O, 1, I, e.g. &quot;K7B9&quot;]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_room">
+          <mxGeometry y="42" width="630" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="row_room_2" value="&lt;b&gt;hostId&lt;/b&gt; : string [Host Player ID; auto-transferred on disconnect]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_room">
+          <mxGeometry y="66" width="630" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="row_room_3" value="&lt;b&gt;phase&lt;/b&gt; (getter &lt;b&gt;status&lt;/b&gt;) : RoomPhase ['WAITING' | 'COUNTDOWN' | 'PLAYING' | 'FINISHED']" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0369A1;fontFamily=Helvetica;" vertex="1" parent="tbl_room">
+          <mxGeometry y="90" width="630" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="row_room_4" value="&lt;b&gt;seed&lt;/b&gt; : number [32-bit Unsigned Mulberry32 PRNG Seed; 0 in WAITING]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#B45309;fontFamily=Helvetica;" vertex="1" parent="tbl_room">
+          <mxGeometry y="114" width="630" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="row_room_5" value="&lt;b&gt;targetHeight&lt;/b&gt; (getter &lt;b&gt;goalHeight&lt;/b&gt;) : number [Summit Altitude, Default: 500]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_room">
+          <mxGeometry y="138" width="630" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="row_room_6" value="&lt;b&gt;settings&lt;/b&gt; : MatchSettings [{ enableBoulders: boolean, enableIce: boolean, timeLimitSec: 60..300 }]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_room">
+          <mxGeometry y="162" width="630" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="row_room_7" value="&lt;b&gt;countdownRemaining&lt;/b&gt; : number | null [3, 2, 1 during COUNTDOWN; else null]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_room">
+          <mxGeometry y="186" width="630" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="row_room_8" value="&lt;b&gt;createdAt&lt;/b&gt; : number [Room Created Epoch Timestamp ms]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_room">
+          <mxGeometry y="210" width="630" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="row_room_9" value="&lt;b&gt;startedAt&lt;/b&gt; : number | null [Match Start Epoch Timestamp ms]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_room">
+          <mxGeometry y="234" width="630" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="row_room_10" value="&lt;b&gt;finishedAt&lt;/b&gt; : number | null [Match Finished Epoch Timestamp ms]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_room">
+          <mxGeometry y="258" width="630" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="row_room_11" value="&lt;b&gt;winnerId&lt;/b&gt; : string | null [1st-Place Player ID after finishMatch()]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_room">
+          <mxGeometry y="282" width="630" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="row_room_12" value="&lt;b&gt;moveTrackers&lt;/b&gt; : Map&amp;lt;string, PlayerMoveTracker&amp;gt; [{ lastMoveAt, lastHeight, burstAllowance }]" style="text;html=1;strokeColor=none;fillColor=#F1F5F9;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10.5;fontColor=#991B1B;fontFamily=Helvetica;" vertex="1" parent="tbl_room">
+          <mxGeometry y="306" width="630" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- TABLE 5: Player (Server In-Memory) -->
+        <mxCell id="tbl_player" value="&lt;b&gt;Player&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#475569&quot; style=&quot;font-size:11px;font-weight:normal;&quot;&gt;(Active Climber in Room.players: Map&amp;lt;string, Player&amp;gt; — packages/shared/src/types/game.ts)&lt;/font&gt;" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=6;whiteSpace=wrap;html=1;fillColor=#E2E8F0;strokeColor=#475569;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;rounded=6;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="905" y="556" width="630" height="350" as="geometry" />
+        </mxCell>
+        <mxCell id="row_pl_1" value="&lt;b&gt;id&lt;/b&gt; : string [PK in Room, Client Guest UUIDv4]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#1D4ED8;fontFamily=Helvetica;" vertex="1" parent="tbl_player">
+          <mxGeometry y="42" width="630" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="row_pl_2" value="&lt;b&gt;nickname&lt;/b&gt; (synced &lt;b&gt;name&lt;/b&gt;) : string [Player Display Name, trimmed &amp;le; 24 chars]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_player">
+          <mxGeometry y="68" width="630" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="row_pl_3" value="&lt;b&gt;isHost&lt;/b&gt; : boolean [Room Host Authority]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_player">
+          <mxGeometry y="94" width="630" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="row_pl_4" value="&lt;b&gt;isReady&lt;/b&gt; : boolean [Waiting Room Readiness; Host defaults true]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_player">
+          <mxGeometry y="120" width="630" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="row_pl_5" value="&lt;b&gt;color&lt;/b&gt; : ClimberColor [Unique: #EF4444, #38BDF8, #10B981, #F59E0B, #A855F7, #F97316, #EC4899]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=10.5;fontColor=#B45309;fontFamily=Helvetica;" vertex="1" parent="tbl_player">
+          <mxGeometry y="146" width="630" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="row_pl_6" value="&lt;b&gt;x&lt;/b&gt; : number [Horizontal World Coordinate: 0..400, Base = 200]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_player">
+          <mxGeometry y="172" width="630" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="row_pl_7" value="&lt;b&gt;height&lt;/b&gt; (synced &lt;b&gt;y&lt;/b&gt;) : number [Authoritative Vertical Altitude: 0..500m]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_player">
+          <mxGeometry y="198" width="630" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="row_pl_8" value="&lt;b&gt;score&lt;/b&gt; : number [Authoritative Points = max(score, round(height &amp;times; 10))]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_player">
+          <mxGeometry y="224" width="630" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="row_pl_9" value="&lt;b&gt;status&lt;/b&gt; : PlayerStatus ['IDLE' | 'CLIMBING' | 'STUNNED' | 'FINISHED']" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0369A1;fontFamily=Helvetica;" vertex="1" parent="tbl_player">
+          <mxGeometry y="250" width="630" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="row_pl_10" value="&lt;b&gt;finishTimeMs&lt;/b&gt; : number | null [Locked Elapsed Climb Time ms at 500m Summit]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#15803D;fontFamily=Helvetica;" vertex="1" parent="tbl_player">
+          <mxGeometry y="276" width="630" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="row_pl_11" value="&lt;b&gt;ping&lt;/b&gt; : number [Measured Client RTT ms]" style="text;html=1;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=8;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;fontColor=#0F172A;fontFamily=Helvetica;" vertex="1" parent="tbl_player">
+          <mxGeometry y="302" width="630" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- RELATIONSHIP 1: device_identity 1 to 0..* local_records (Logical Ref) -->
+        <mxCell id="rel_local" value="&lt;b&gt;1&lt;/b&gt; &amp;mdash; stores offline &amp;amp; online personal runs (logical guest_uuid) &amp;mdash; &lt;b&gt;0..*&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#2563EB;strokeWidth=2;dashed=1;fontSize=11;fontColor=#1E3A8A;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;labelBackgroundColor=#EFF6FF;fontFamily=Helvetica;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="tbl_identity" target="tbl_records" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- RELATIONSHIP 2: Room 1 to 1..4 Player -->
+        <mxCell id="rel_room_players" value="&lt;b&gt;1&lt;/b&gt; &amp;mdash; hosts climbers (&lt;b&gt;1..4&lt;/b&gt; in WAITING; &lt;b&gt;2..4&lt;/b&gt; required to start) &amp;mdash; &lt;b&gt;1..4&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=2;fontSize=11;fontColor=#1E293B;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;labelBackgroundColor=#F8FAFC;fontFamily=Helvetica;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" source="tbl_room" target="tbl_player" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- VIRTUAL BOUNDARY CROSSING 1: device_identity -> Player -->
+        <mxCell id="rel_cross_boundary" value="&lt;b&gt;Socket.IO JOIN_ROOM&lt;/b&gt;&lt;br&gt;guest_uuid &amp;rarr; Player.id&lt;br&gt;nickname &amp;rarr; Player.nickname" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#D97706;strokeWidth=2;dashed=1;fontSize=10.5;fontColor=#92400E;endArrow=open;endFill=0;labelBackgroundColor=#FFFBEB;fontFamily=Helvetica;exitX=1;exitY=0.45;entryX=0;entryY=0.16;" edge="1" source="tbl_identity" target="tbl_player" parent="1">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="290" y="340" />
-              <mxPoint x="290" y="420" />
+              <mxPoint x="800" y="205" />
+              <mxPoint x="800" y="612" />
             </Array>
           </mxGeometry>
         </mxCell>
 
-        <!-- RELATIONSHIP 2: Room 1 to 2..4 RoomPlayer -->
-        <mxCell id="rel_room_players" value="&lt;b&gt;1&lt;/b&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;hosts lobby roster&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;b&gt;2..4&lt;/b&gt;" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#475569;strokeWidth=2;fontSize=11;fontColor=#334155;endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;" edge="1" source="tbl_room" target="tbl_room_player" parent="1">
+        <!-- VIRTUAL BOUNDARY CROSSING 2: user_preferences -> Player.color -->
+        <mxCell id="rel_cross_color" value="&lt;b&gt;preferredColor /&lt;br&gt;player:select_color&lt;/b&gt;&lt;br&gt;preferred_color &amp;rarr; Player.color" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0284C7;strokeWidth=1.8;dashed=1;fontSize=10.5;fontColor=#075985;endArrow=open;endFill=0;labelBackgroundColor=#F0F9FF;fontFamily=Helvetica;exitX=1;exitY=0.88;entryX=0;entryY=0.45;" edge="1" source="tbl_prefs" target="tbl_player" parent="1">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="870" y="380" />
-              <mxPoint x="870" y="440" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <!-- VIRTUAL BOUNDARY CROSSING: device_identity -> RoomPlayer -->
-        <mxCell id="rel_cross_boundary" value="&lt;font color=&quot;#D97706&quot;&gt;&lt;b&gt;WebSocket JOIN_ROOM&lt;/b&gt;&lt;br&gt;device_identity.uuid maps to player_uuid&lt;/font&gt;" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#F59E0B;strokeWidth=2;dashed=1;fontSize=10;fontColor=#B45309;endArrow=open;endFill=0;labelBackgroundColor=#FFFFFF;" edge="1" source="tbl_identity" target="tbl_room_player" parent="1">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="550" y="230" />
-              <mxPoint x="550" y="520" />
+              <mxPoint x="800" y="885" />
+              <mxPoint x="800" y="714" />
             </Array>
           </mxGeometry>
         </mxCell>

@@ -1,0 +1,122 @@
+\section{UI/UX Design, Screens \& Accessibility}
+\label{sec:ui_ux}
+
+\subsection{Navigation Topology, Screen \& Modal Inventory}
+Rather than introducing heavy native navigation stacks that remount WebSocket listeners during rapid match transitions, \textbf{Way Up!} uses a deterministic state-driven screen router in \texttt{apps/mobile/App.tsx} backed by \texttt{useMultiplayerLobby.ts}. Persistent top-edge chrome displays the local guest profile pill (supporting inline 1--20 character nickname editing persisted to SQLite) on the top left and a color-coded connection status pill (\texttt{ONLINE}, \texttt{IN LOBBY}, \texttt{CONNECTING}, or \texttt{OFFLINE}) on the top right; holding the status pill for \texttt{1.2s} opens an engineering \emph{Client Inspector} modal showing live endpoint URL, socket transport, active seed, and SQLite row counts. Table~\ref{tab:screen_inventory} catalogs all four primary screens and five modal overlays in \texttt{apps/mobile/src/}.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \renewcommand{\arraystretch}{1.18}
+  \caption{Mobile Screen and Modal Component Inventory (\texttt{apps/mobile/src/})}
+  \label{tab:screen_inventory}
+  \begin{tabularx}{\textwidth}{|L{0.255\textwidth}|L{0.145\textwidth}|Y|}
+    \hline
+    \textbf{Component / File} & \textbf{View Type} & \textbf{Primary Responsibilities \& Interactive Controls} \\ \hline
+    \texttt{LobbyScreen.tsx} & Primary Screen & Animated floating \texttt{WAY UP!} hero title over snow-draped alpine ridge; \texttt{ONLINE} button expanding into \texttt{Create Room} and \texttt{Join Room}; \texttt{OFFLINE} button; right-edge circular icon triggers for Trophy Logbook, Settings, and How to Play. \\ \hline
+    \texttt{WaitingRoomScreen.tsx} & Primary Screen & 4-char room code card (\texttt{500M SUMMIT} badge), 7-color unique swatch picker with lock badges on taken colors, Host-editable / Guest-read-only Match Rules (Boulders, Ice, \texttt{1m/2m/3m/5m}), 4-slot Climbing Crew roster, Ready/Start buttons, 2--3 player start confirmation dialog, and \texttt{3--2--1} countdown overlay. \\ \hline
+    \texttt{GameScreen.tsx} & Primary Screen & 60fps vertical cliff arena: HUD (\texttt{Xm / 500m}, pulsing \texttt{MM:SS} clock, biome/mode badge, exit trigger), snow-capped inverted-triangle rock/ice holds with live cyan grip bar, decoupled \texttt{ROCKFALL} lane warning \& tumbling boulder, interpolated rival ghosts, summit blizzard veil, right-side altitude rail, Summit Wait-For-All overlay (\texttt{Skip Wait} offline), and 50/50 bottom \texttt{LEFT} / \texttt{RIGHT} tap deck. \\ \hline
+    \texttt{ResultsScreen.tsx} & Primary Screen & Ranked summit podium (\texttt{1ST} gold, \texttt{2ND} silver, \texttt{3RD} bronze, \texttt{4TH} slate) displaying exact \texttt{finishTimeMs} in seconds (or peak meters on timeout), single-save \texttt{Personal Record Saved} confirmation pill, \texttt{Play Again} / \texttt{Rematch}, and \texttt{Back to Home}. \\ \hline
+    \texttt{Join Room Modal}\newline (\texttt{LobbyScreen.tsx}) & Modal Dialog & Uppercase 4-character code input (\texttt{maxLength = 4}, \texttt{autoCapitalize = "characters"}) with inline server error banner (\texttt{ROOM\_NOT\_FOUND}, \texttt{ROOM\_FULL}, \texttt{GAME\_ALREADY\_STARTED}). \\ \hline
+    \texttt{OfflineSetupModal.tsx} & Modal Dialog & Live \texttt{ClimberAvatar} preview on a snowy rock crag with 7-color picker, AI difficulty selector (\texttt{Easy} / \texttt{Medium} / \texttt{Hard} vs.\ \texttt{FrostBot}, \texttt{CragHopper}, \texttt{PeakRunner}), Boulders/Ice toggles, time-limit chips, and local \texttt{3--2--1} launch. \\ \hline
+    \texttt{OfflineRecordsView.tsx} & Modal Dialog & \emph{Personal Best Ascents} Top-10 Trophy Logbook queried from SQLite \texttt{local\_records}, highlighting \texttt{\#1--\#3} podium medals, completion time (\texttt{s}), altitude (\texttt{m}), score (\texttt{pts}), and calendar date. \\ \hline
+    \texttt{SettingsModal.tsx} & Modal Dialog & Instant bilingual toggle (\emph{English} \texttt{en} / \emph{Tiếng Việt} \texttt{vi}), Sound Effects switch, and Haptic Feedback switch persisted atomically to SQLite \texttt{user\_preferences}. \\ \hline
+    \texttt{HowToPlayModal.tsx} & Modal Dialog & Visual field guide rendering live miniature hold/hazard components (\emph{Snowy Rock Hold}, \emph{Icy Slippery Hold}, \emph{Falling Boulder}, \emph{Blizzard Gust}) alongside tap, penalty, and victory rules. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Core Gameplay \& Modal Screen Walkthroughs}
+Figures~\ref{fig:ui_core_screens} and~\ref{fig:ui_modals} showcase all eight actual mobile application screens captured at native Retina resolution (\texttt{1170$\times$2532}). Figure~\ref{fig:ui_core_screens} traces the primary race loop from the home screen (\texttt{01-lobby.png}) and pre-game room lobby (\texttt{02-waiting-room.png}, room \texttt{PHWG}) through active mid-cliff climbing with an active right-lane \texttt{ROCKFALL} warning, icy grip bar, and AI/rival ghost tags (\texttt{03-gameplay.png} at \texttt{170m / 500m}) to the post-match ranked podium with automatic SQLite record persistence (\texttt{04-results.png}). Figure~\ref{fig:ui_modals} presents the four supporting modals: Top-10 Personal Best Ascents (\texttt{05-logbook.png}), Offline Climb Setup with live avatar preview (\texttt{06-offline-setup.png}), bilingual \& tactile Settings (\texttt{07-settings.png}), and the illustrated How to Play guide (\texttt{08-how-to-play.png}).
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.238\textwidth}
+    \centering
+    \phoneframe{0.95\linewidth}{graphics/screenshots/01-lobby.png}
+    \caption{Home Lobby (\texttt{Khang}, \texttt{ONLINE} pill, Online/Offline \& 3 quick-action icons)}
+    \label{fig:shot_lobby}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.238\textwidth}
+    \centering
+    \phoneframe{0.95\linewidth}{graphics/screenshots/02-waiting-room.png}
+    \caption{Waiting Room (\texttt{PHWG}, 7-color picker, Match Rules \& 2+ start guard)}
+    \label{fig:shot_waiting}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.238\textwidth}
+    \centering
+    \phoneframe{0.95\linewidth}{graphics/screenshots/03-gameplay.png}
+    \caption{Active Climb (\texttt{170m/500m}, \texttt{ROCKFALL} lane track, ice bar \& rival ghosts)}
+    \label{fig:shot_gameplay}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.238\textwidth}
+    \centering
+    \phoneframe{0.95\linewidth}{graphics/screenshots/04-results.png}
+    \caption{Summit Podium (elapsed climb times in \texttt{s} \& SQLite \texttt{Record Saved} badge)}
+    \label{fig:shot_results}
+  \end{subfigure}
+  \caption{Core Gameplay Screen Flow of \textbf{Way Up!} Across Lobby, Multiplayer Waiting Room, 60fps Dual-Lane Cliff Arena, and Ranked Summit Podium}
+  \label{fig:ui_core_screens}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[t]{0.238\textwidth}
+    \centering
+    \phoneframe{0.95\linewidth}{graphics/screenshots/05-logbook.png}
+    \caption{Top-10 Trophy Logbook (\texttt{local\_records} composite ranking)}
+    \label{fig:shot_logbook}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.238\textwidth}
+    \centering
+    \phoneframe{0.95\linewidth}{graphics/screenshots/06-offline-setup.png}
+    \caption{Offline Climb Setup (live \texttt{ClimberAvatar}, AI difficulty \& rules)}
+    \label{fig:shot_offline_setup}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.238\textwidth}
+    \centering
+    \phoneframe{0.95\linewidth}{graphics/screenshots/07-settings.png}
+    \caption{Settings Modal (\emph{English} / \emph{Tiếng Việt}, Sound \& Haptics)}
+    \label{fig:shot_settings}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.238\textwidth}
+    \centering
+    \phoneframe{0.95\linewidth}{graphics/screenshots/08-how-to-play.png}
+    \caption{How to Play Guide (live hold \& alpine hazard miniatures)}
+    \label{fig:shot_how_to_play}
+  \end{subfigure}
+  \caption{Supporting Offline-First Modals: SQLite Personal Best Logbook, Offline AI Race Configurator, Bilingual/Tactile Settings, and Visual Hazard Guide}
+  \label{fig:ui_modals}
+\end{figure}
+
+\subsection{Alpine Visual Design Tokens \& 7-Swatch Climber Palette}
+All visual elements---including snow-capped inverted-triangle crags, translucent cyan ice ledges, rotating granite boulders, and the multi-limbed \texttt{ClimberAvatar} (helmet/beanie, torso jacket, reaching arms, bent legs, backpack, and stun/slip posture)---are composed purely from GPU-composited React Native \texttt{View} transforms without external sprite sheets, keeping bundle size compact for OTA updates. Elevation progress is reinforced visually through dynamic biome background palettes (\texttt{FOOTHILLS}: \texttt{\#192236} sky / \texttt{\#313B4D} cliff; \texttt{CLIFFS}: \texttt{\#0E1C36} sky / \texttt{\#27364F} cliff; \texttt{SUMMIT}: \texttt{\#071024} midnight sky / \texttt{\#22334F} cliff with dynamic blizzard snow streaks).
+
+To keep up to four concurrent climbers instantly distinguishable against dark slate cliff walls---and to guarantee at least three spare swatches even in a full 4-player lobby---\texttt{CLIMBER\_COLORS} (\texttt{packages/shared/src/types/game.ts}) defines seven high-contrast jacket palettes (Table~\ref{tab:climber_colors}).
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.18}
+  \caption{Shared 7-Color Climber Jacket Palette (\texttt{CLIMBER\_COLORS} in \texttt{@climb/shared})}
+  \label{tab:climber_colors}
+  \begin{tabularx}{\textwidth}{|C{0.08\textwidth}|C{0.14\textwidth}|L{0.22\textwidth}|Y|}
+    \hline
+    \textbf{Swatch} & \textbf{Hex Code} & \textbf{Palette Name} & \textbf{Contrast \& Lobby Assignment Role} \\ \hline
+    \textcolor[HTML]{EF4444}{\rule{1.4em}{0.9em}} & \texttt{\#EF4444} & Summit Red & Default local preference (\texttt{DEFAULT\_CLIMBER\_COLOR}); warm high-visibility lead accent. \\ \hline
+    \textcolor[HTML]{38BDF8}{\rule{1.4em}{0.9em}} & \texttt{\#38BDF8} & Glacier Blue & Bright sky-cyan tone contrasting dark \texttt{\#27364F} cliff slate (default \texttt{FrostBot} color). \\ \hline
+    \textcolor[HTML]{10B981}{\rule{1.4em}{0.9em}} & \texttt{\#10B981} & Alpine Emerald & High-luminance mint green matching primary \texttt{READY} / victory UI accents. \\ \hline
+    \textcolor[HTML]{F59E0B}{\rule{1.4em}{0.9em}} & \texttt{\#F59E0B} & Sunburst Gold & Warm amber-gold swatch (default \texttt{CragHopper} color; distinct from red/orange). \\ \hline
+    \textcolor[HTML]{A855F7}{\rule{1.4em}{0.9em}} & \texttt{\#A855F7} & Violet Peak & Vivid amethyst purple swatch (default \texttt{PeakRunner} color). \\ \hline
+    \textcolor[HTML]{F97316}{\rule{1.4em}{0.9em}} & \texttt{\#F97316} & Ember Orange & High-saturation rescue orange contrasting white snow caps and cyan ice bars. \\ \hline
+    \textcolor[HTML]{EC4899}{\rule{1.4em}{0.9em}} & \texttt{\#EC4899} & Rose Quartz & Bright magenta-pink accent ensuring distinct hue separation across all 7 slots. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Tactile Haptics, Audio Cues, Bilingual Localization \& Ergonomics}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Tactile Haptics \& Safe Sound Dispatch (\texttt{HapticsService} \& \texttt{SoundService}):} Because rapid climbing relies on rhythm and hazard reaction, \texttt{soundService.ts} and \texttt{hapticsService.ts} map seven semantic gameplay cues (\texttt{SoundCue}) to distinct \texttt{expo-haptics} actuators while remaining 100\% crash-safe inside standard Expo Go clients (avoiding deprecated native \texttt{expo-av} binary crashes and no-oping cleanly on web): \texttt{ui\_tap} (\texttt{selectionAsync}), \texttt{climb\_step} (\texttt{ImpactFeedbackStyle.Light}), \texttt{countdown\_tick} (\texttt{Medium}), \texttt{match\_go} (\texttt{Heavy}), \texttt{slip\_fall} (\texttt{NotificationFeedbackType.Warning}), \texttt{boulder\_hit} (\texttt{Error}), and \texttt{summit\_victory} (\texttt{Success}). Both subsystems respect the user's persisted \texttt{sound\_enabled} and \texttt{haptics\_enabled} SQLite flags in real time.
+  \item \textbf{Instant Bilingual Localization (\texttt{en} / \texttt{vi}):} \texttt{LanguageContext.tsx} and \texttt{translations.ts} provide complete, strictly typed \texttt{TranslationStrings} dictionaries in both \emph{English} (\texttt{en}) and \emph{Tiếng Việt} (\texttt{vi}) covering every button, rule chip, biome label, error code, podium banner, and tutorial card. Switching languages in \texttt{SettingsModal} updates the React context immediately without reloading the app or dropping an active room socket.
+  \item \textbf{Thumb-Zone Ergonomics \& Safe-Area Responsiveness:} All screens respect hardware notches and gesture bars via \texttt{SafeAreaView} and dynamically compute vertical field-of-view coordinates via \texttt{onLayout}. During gameplay, the bottom control deck splits into two oversized \texttt{50/50} \texttt{LEFT} and \texttt{RIGHT} touch targets bound to \texttt{onPressIn} rather than \texttt{onPress}, registering climbs on initial finger contact and visually dimming controls during \texttt{SLIP!} (\texttt{0.30s}) or \texttt{HIT!} (\texttt{0.45s}) recovery locks so control state is unmistakable.
+\end{itemize}

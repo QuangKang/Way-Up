@@ -1,0 +1,245 @@
+\section{Functional Requirements \& Use Case Analysis}
+\label{sec:functional_requirements}
+
+\subsection{MoSCoW Feature Scope Prioritization}
+To deliver a complete, cloud-deployed multiplayer and offline mobile game within the CO3043 schedule, product features were prioritized using the MoSCoW framework in Table~\ref{tab:moscow_scope}.
+
+\begin{table}[H]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \caption{MoSCoW Scope Prioritization for \emph{Way Up!}}
+  \label{tab:moscow_scope}
+  \begin{tabularx}{\textwidth}{|L{0.18\textwidth}|Y|C{0.16\textwidth}|}
+    \hline
+    \textbf{Priority Tier} & \textbf{Scoped Capabilities in Codebase} & \textbf{Delivery Status} \\ \hline
+    \textbf{Must-Have} &
+    Persistent \texttt{UUIDv4} guest identity \& editable nickname (\texttt{UC-01}); 4-char online room creation \& 2--4 player lobby with readiness and auto-host transfer (\texttt{UC-02A/B}); synchronized \texttt{3--2--1} countdown \& 32-bit \texttt{Mulberry32} 500m route generation; 60fps 2-lane climbing \& alpine hazards; $\sim$18Hz move sync, token-bucket anti-cheat \& 20Hz ghost broadcast (\texttt{UC-03}); Offline 4-climber race vs.\ 3 AI bots (\texttt{UC-04}); Wait-For-All podium rankings, rematch \& deduplicated SQLite \texttt{local\_records} logbook (\texttt{UC-05}). &
+    100\% Implemented \\ \hline
+    \textbf{Should-Have} &
+    Pre-game customization of 7 unique \texttt{CLIMBER\_COLORS}, Falling Boulders toggle, Icy Ledges toggle, and Time Limit presets (\texttt{1m/2m/3m/5m}) (\texttt{UC-06}); bilingual \emph{English} / \emph{Tiếng Việt} localization and Sound/Haptics persistence in \texttt{user\_preferences}; live Render deployment + standalone Android \texttt{.apk} + iOS EAS Update OTA bundle. &
+    100\% Implemented \\ \hline
+    \textbf{Could-Have} &
+    Hidden \texttt{1.2s} long-press \emph{Client Inspector} diagnostics modal (displaying Guest \texttt{UUIDv4}, Render URL, Socket state, and SQLite record count); offline summit \texttt{Skip Wait} shortcut; illustrated \emph{How to Play} modal with live rendered hold miniatures. &
+    100\% Implemented \\ \hline
+    \textbf{Won't-Have}\newline
+    (\emph{Current Release}) &
+    External OAuth/social login; persistent server-side SQL database for global cross-device leaderboards (\texttt{sync\_status} column is pre-provisioned in SQLite for future cloud sync); voice/text chat inside lobbies. &
+    Deferred to Future Work \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{Functional Requirements \& Acceptance Criteria}
+Table~\ref{tab:functional_requirements} specifies the 12 core functional requirements (\texttt{FR-01}--\texttt{FR-12}) verified directly against \texttt{apps/mobile}, \texttt{apps/server}, and \texttt{packages/shared} using testable \emph{Given / When / Then} criteria.
+
+{\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{xltabular}{\textwidth}{|L{0.08\textwidth}|L{0.23\textwidth}|Y|}
+  \caption{Functional Requirements Specification with Testable Acceptance Criteria}
+  \label{tab:functional_requirements} \\
+  \hline
+  \textbf{ID} & \textbf{Requirement \& Use Case} & \textbf{Testable Acceptance Criteria (Given / When / Then)} \\ \hline
+  \endfirsthead
+  \multicolumn{3}{l}{\scriptsize\emph{Table~\thetable\ (continued): Functional Requirements Specification}} \\[2pt]
+  \hline
+  \textbf{ID} & \textbf{Requirement \& Use Case} & \textbf{Testable Acceptance Criteria (Given / When / Then)} \\ \hline
+  \endhead
+  \hline
+  \endfoot
+    \texttt{FR-01} & \textbf{Guest Identity \& Nickname}\newline (\texttt{UC-01}) &
+    \textbf{Given} first app launch, \textbf{When} \texttt{getOrCreateDeviceIdentity()} executes, \textbf{Then} an RFC~4122 \texttt{UUIDv4} and default \texttt{Climber\_XXXX} name are stored in SQLite \texttt{device\_identity}; editing nickname trims whitespace to \texttt{1--20} chars (rejecting empty strings inline) and survives force-close. \\ \hline
+    \texttt{FR-02} & \textbf{Unambiguous Room Creation}\newline (\texttt{UC-02A}) &
+    \textbf{Given} \texttt{CONNECTED} socket state, \textbf{When} player taps \texttt{ONLINE $\to$ Create Room} (\texttt{JOIN\_ROOM} without \texttt{roomCode}), \textbf{Then} \texttt{RoomManager} generates a unique 4-char code from \texttt{A--Z, 2--9} omitting \texttt{0, O, 1, I} and assigns the creator \texttt{isHost = true, isReady = true} in \texttt{WAITING} phase. \\ \hline
+    \texttt{FR-03} & \textbf{2--4 Player Join, Readiness \& Host Transfer}\newline (\texttt{UC-02B}) &
+    \textbf{Given} an existing room, \textbf{When} guests join with a 4-char code (case-insensitive), \textbf{Then} up to 4 climbers enter \texttt{WAITING} (\texttt{isReady = false}), a 5th receives \texttt{ROOM\_FULL}, unknown codes return \texttt{ROOM\_NOT\_FOUND}, mid-match joins return \texttt{GAME\_ALREADY\_STARTED}, and host disconnect promotes the next climber (\texttt{HOST\_TRANSFERRED}). \\ \hline
+    \texttt{FR-04} & \textbf{Unique Climber Colors \& Host Rules}\newline (\texttt{UC-06}) &
+    \textbf{Given} a \texttt{WAITING} lobby, \textbf{When} a player emits \texttt{player:select\_color}, \textbf{Then} unclaimed colors in \texttt{CLIMBER\_COLORS} (7 swatches) update live while taken colors return \texttt{COLOR\_ALREADY\_TAKEN}; only Host can mutate \texttt{MatchSettings} (\texttt{enableBoulders}, \texttt{enableIce}, \texttt{timeLimitSec}: \texttt{60/120/180/300s}). \\ \hline
+    \texttt{FR-05} & \textbf{Start Guardrails \& PRNG Seed Sync}\newline (\texttt{UC-03}) &
+    \textbf{Given} Host presses Start, \textbf{When} 2--4 players are all \texttt{isReady} (with confirmation modal for 2--3 players), \textbf{Then} server generates a 32-bit unsigned \texttt{seed}, ticks \texttt{match:countdown} (\texttt{3, 2, 1}), aborts to \texttt{WAITING} (\texttt{COUNTDOWN\_ABORTED}) if anyone disconnects, and emits \texttt{match:started} (\texttt{targetHeight: 500}). \\ \hline
+    \texttt{FR-06} & \textbf{2-Lane Climbing \& Alpine Hazards}\newline (\texttt{UC-03}, \texttt{UC-04}) &
+    \textbf{Given} \texttt{PLAYING} phase on the 50-step \texttt{Mulberry32} route, \textbf{When} player taps \texttt{LEFT} or \texttt{RIGHT}, \textbf{Then} valid taps advance \texttt{+10m} (\texttt{+100 pts}); wrong taps or standing $\ge 0.75\text{s}$ on \texttt{SLIPPERY\_LEDGE} slide \texttt{-20m} (\texttt{0.30s} lock); same-lane \texttt{FALLING\_ROCK} hits drop \texttt{-30m} (\texttt{0.45s} stun + \texttt{1.05s} invulnerability); summit \texttt{GUST\_OF\_WIND} renders cosmetic whiteout only. \\ \hline
+    \texttt{FR-07} & \textbf{Real-Time Ghost Sync \& Anti-Cheat}\newline (\texttt{UC-03}) &
+    \textbf{Given} active online climbing, \textbf{When} client emits $\sim$18Hz (\texttt{55ms}) \texttt{player:move}, \textbf{Then} \texttt{Room.applyPlayerMove()} enforces a token-bucket ceiling (\texttt{60m} max step, \texttt{80m} burst, \texttt{110m/s} refill, rejecting teleports as \texttt{UPWARD\_TELEPORT\_REJECTED}) and broadcasts \texttt{20Hz} (\texttt{50ms}) \texttt{match:state} for 60fps ghost interpolation. \\ \hline
+    \texttt{FR-08} & \textbf{Summit Wait-For-All \& Finish Retry}\newline (\texttt{UC-03}, \texttt{UC-05}) &
+    \textbf{Given} a climber reaches \texttt{500m}, \textbf{When} trailing climbers are still active, \textbf{Then} server locks \texttt{status = 'FINISHED'} and \texttt{finishTimeMs = now - startedAt} (client retries every \texttt{300ms} until acknowledged) and displays \texttt{Summit Reached! X / N finished} until all climbers finish (\texttt{ALL\_FINISHED}) or timer expires (\texttt{TIME\_LIMIT}). \\ \hline
+    \texttt{FR-09} & \textbf{Ranked Podium \& Rematch Reset}\newline (\texttt{UC-05}) &
+    \textbf{Given} match completion, \textbf{When} \texttt{ResultsScreen} renders, \textbf{Then} finishers rank by \texttt{finishTimeMs ASC} followed by unfinished climbers by \texttt{height DESC}; emitting \texttt{match:rematch} (by any room member) resets room to \texttt{WAITING} (\texttt{height = 0}, Host \texttt{isReady = true}, Guests \texttt{isReady = false}). \\ \hline
+    \texttt{FR-10} & \textbf{Offline Race vs.\ 3 AI Bots}\newline (\texttt{UC-04}) &
+    \textbf{Given} zero network connectivity, \textbf{When} player configures \texttt{OfflineSetupModal} and starts, \textbf{Then} a local \texttt{3--2--1} countdown launches a 500m race against \texttt{FrostBot}, \texttt{CragHopper}, and \texttt{PeakRunner} (\texttt{EASY}/\texttt{MEDIUM}/\texttt{HARD}) with full hazard physics and optional \texttt{Skip Wait} at 500m. \\ \hline
+    \texttt{FR-11} & \textbf{SQLite Summit Logbook \& Top-10 Sort}\newline (\texttt{UC-05}) &
+    \textbf{Given} any finished Online or Offline match, \textbf{When} \texttt{ResultsScreen} mounts, \textbf{Then} \texttt{saveLocalRecord()} persists the run strictly once (\texttt{persistedMatchKeys} guard) to \texttt{local\_records}, and the Trophy modal lists Top-10 runs ordered by \texttt{score DESC, height DESC}, completed runs (\texttt{duration\_ms > 0}) first, \texttt{duration\_ms ASC, recorded\_at DESC}. \\ \hline
+    \texttt{FR-12} & \textbf{Bilingual EN/VI \& Tactile Preferences}\newline (\texttt{UC-06}) &
+    \textbf{Given} the Settings modal, \textbf{When} user switches \emph{English} $\leftrightarrow$ \emph{Tiếng Việt} or toggles Sound/Haptics, \textbf{Then} \texttt{LanguageContext} and \texttt{SoundService} update immediately and persist to SQLite \texttt{user\_preferences} (\texttt{id = 1}) across restarts. \\ \hline
+\end{xltabular}
+}
+
+\subsection{UML Use Case Diagram}
+Figure~\ref{fig:use_case} presents the UML Use Case Diagram~\cite{kendall_sad,omg_uml25} for \textbf{Way Up!}, capturing the primary \emph{Player} actor, all seven top-level functional use cases (\texttt{UC-01}, \texttt{UC-02A}, \texttt{UC-02B}, \texttt{UC-03}, \texttt{UC-04}, \texttt{UC-05}, and \texttt{UC-06}), and the four shared \texttt{<<include>>} subsystems (deterministic 500m \texttt{Mulberry32} generation, 2-lane climb/hazard validation, single-save SQLite \texttt{local\_records} persistence across both online and offline modes, and preference/lobby rule synchronization).
+
+\reportfig{diagrams/use-case.png}{\textwidth}{UML Use Case Diagram for \emph{Way Up!} Showing Online Multiplayer, Offline AI Bot Race, SQLite Persistence, and Pre-Game Customization}{fig:use_case}
+
+\subsection{Use-Case Specifications (\texttt{UC-01} -- \texttt{UC-06})}
+Tables~\ref{tab:uc_01}--\ref{tab:uc_06} provide structured specifications~\cite{kendall_sad} for the six core use-case groups, aligning strictly with the implemented codebase.
+
+\begin{table}[H]
+  \centering
+  \uctablesetup
+  \caption{Use-Case Specification: UC-01 --- Manage Guest Identity \& Nickname}
+  \label{tab:uc_01}
+  \begin{tabularx}{\textwidth}{|L{0.18\textwidth}|Y|L{0.28\textwidth}|}
+    \hline
+    \textbf{Use Case ID \& Name} & \textbf{UC-01: Manage Guest Identity \& Editable Nickname} & \textbf{Priority:} Must-Have (\texttt{FR-01}) \\ \hline
+    \textbf{Primary Actor} & Player (Mobile Climber) & \textbf{Subsystem:} \texttt{db/identityService.ts} (SQLite) \\ \hline
+    \textbf{Trigger} & Application cold start or player taps the top-left profile pill (\texttt{pencil} icon) on the Home screen. & \textbf{Precondition:} App launched; player is not currently inside an active lobby or climb. \\ \hline
+    \textbf{Main Success Flow} &
+    1. On startup, system queries \texttt{SELECT * FROM device\_identity LIMIT 1} in \texttt{climb\_game.db}.\newline
+    2. If absent, system generates an RFC~4122 \texttt{UUIDv4} via \texttt{expo-crypto}, assigns default nickname \texttt{Climber\_XXXX}, and inserts row; if present, updates \texttt{last\_active\_at}.\newline
+    3. When player taps the top-left profile pill, enters a custom name (\texttt{1--20} chars), and taps \emph{Save}, system trims input and updates \texttt{nickname} and \texttt{last\_active\_at} in SQLite. &
+    \textbf{Key Data Entities:}\newline
+    \textbullet\ \texttt{device\_identity}\newline
+    \textbullet\ \texttt{DeviceIdentity} (\texttt{id}, \texttt{guestUuid}, \texttt{nickname}, \texttt{createdAt}, \texttt{lastActiveAt}) \\ \hline
+    \textbf{Exception Flows \& Postconditions} &
+    \textbf{E1 (Blank/Whitespace Nickname):} System rejects empty trimmed strings with inline localized alert (\emph{``Nickname cannot be empty''}) and preserves existing SQLite record.\newline
+    \textbf{E2 (Crypto API Fallback):} If native \texttt{Crypto.randomUUID} is unavailable, falls back to RFC~4122 v4 bit-masked hex generator. &
+    \textbf{Postcondition:}\newline
+    Persistent guest \texttt{UUIDv4} and trimmed nickname are active in UI and durable in SQLite WAL. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \uctablesetup
+  \caption{Use-Case Specification: UC-02 (UC-02A \& UC-02B) --- Create \& Join Online Room}
+  \label{tab:uc_02}
+  \begin{tabularx}{\textwidth}{|L{0.18\textwidth}|Y|L{0.28\textwidth}|}
+    \hline
+    \textbf{Use Case ID \& Name} & \textbf{UC-02A / UC-02B: Create Online Room \& Join 2--4 Player Waiting Room} & \textbf{Priority:} Must-Have (\texttt{FR-02}, \texttt{FR-03}) \\ \hline
+    \textbf{Primary Actor} & Player (Host Climber / Guest Climber) & \textbf{Subsystem:} \texttt{useMultiplayerLobby}, \texttt{RoomManager}, \texttt{Room} \\ \hline
+    \textbf{Trigger} & Player taps \texttt{ONLINE $\to$ Create Room} or submits a 4-character code in \texttt{ONLINE $\to$ Join Room}. & \textbf{Precondition:} \texttt{UC-01} identity loaded; Socket.IO state is \texttt{CONNECTED}. \\ \hline
+    \textbf{Main Success Flow} &
+    1. \textbf{Create (\texttt{UC-02A}):} Client emits \texttt{JOIN\_ROOM} (\texttt{playerId}, \texttt{nickname}, \texttt{preferredColor}, no \texttt{roomCode}). Server generates a unique 4-char code (\texttt{A--Z, 2--9} minus \texttt{0, O, 1, I}), creates \texttt{Room} (\texttt{phase = 'WAITING'}), sets creator \texttt{isHost = true, isReady = true}, and returns \texttt{ROOM\_JOINED}.\newline
+    2. \textbf{Join (\texttt{UC-02B}):} Guest emits \texttt{JOIN\_ROOM} with 4-char \texttt{roomCode}. Server normalizes to uppercase, verifies \texttt{players.size < 4} and \texttt{phase === 'WAITING'}, assigns an available \texttt{CLIMBER\_COLORS} swatch (\texttt{isReady = false}), and broadcasts \texttt{ROOM\_UPDATED} (\texttt{'PLAYER\_JOINED'}).\newline
+    3. Guests toggle \texttt{player:ready} (\texttt{'READY\_CHANGED'}) while Host reviews roster (\texttt{2--4} players). &
+    \textbf{Socket Events \& Payloads:}\newline
+    \textbullet\ \texttt{JOIN\_ROOM} (+ ACK)\newline
+    \textbullet\ \texttt{ROOM\_JOINED}\newline
+    \textbullet\ \texttt{player:ready}\newline
+    \textbullet\ \texttt{ROOM\_UPDATED}\newline
+    \textbullet\ \texttt{room:leave} \\ \hline
+    \textbf{Exception Flows \& Postconditions} &
+    \textbf{E1 (\texttt{INVALID\_ROOM\_CODE} / \texttt{ROOM\_NOT\_FOUND}):} Non-4-char or unknown code displays inline modal error without crashing.\newline
+    \textbf{E2 (\texttt{ROOM\_FULL} / \texttt{GAME\_ALREADY\_STARTED}):} 5th climber or mid-match joiner is rejected cleanly.\newline
+    \textbf{E3 (Host Disconnect):} Remaining climber is auto-promoted (\texttt{isHost = true, isReady = true}, \texttt{'HOST\_TRANSFERRED'}); empty rooms are disposed. &
+    \textbf{Postcondition:}\newline
+    2--4 climbers are synchronized in \texttt{WaitingRoomScreen} with unique colors and ready states. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \uctablesetup
+  \caption{Use-Case Specification: UC-03 --- Play Online Multiplayer Race}
+  \label{tab:uc_03}
+  \begin{tabularx}{\textwidth}{|L{0.18\textwidth}|Y|L{0.28\textwidth}|}
+    \hline
+    \textbf{Use Case ID \& Name} & \textbf{UC-03: Play Real-Time Online Multiplayer Race (500m Summit)} & \textbf{Priority:} Must-Have (\texttt{FR-05}--\texttt{FR-08}) \\ \hline
+    \textbf{Primary Actor} & Host \& Guest Players (2--4 Concurrent Climbers) & \textbf{Includes:} Mountain PRNG, Climb Validation, Save Record \\ \hline
+    \textbf{Trigger} & Host taps \emph{Start Match} when all joined climbers ($2 \le N \le 4$) are \texttt{isReady} (confirming short-handed popup if $N \in \{2,3\}$). & \textbf{Precondition:} Room in \texttt{WAITING} phase with 2--4 ready players. \\ \hline
+    \textbf{Main Success Flow} &
+    1. Host emits \texttt{match:start}; server generates 32-bit \texttt{seed}, transitions to \texttt{COUNTDOWN} (\texttt{'COUNTDOWN\_STARTED'}), and broadcasts 3$\times$ 1s \texttt{match:countdown} ticks (\texttt{'COUNTDOWN\_TICK'}).\newline
+    2. At \texttt{0s}, server transitions to \texttt{PLAYING}, arms \texttt{timeLimitSec} timer, and broadcasts \texttt{match:started}; every client generates the identical 50-step route via \texttt{generateMountainSteps({ seed, targetHeight: 500, settings })}.\newline
+    3. Clients run 60fps local physics (\texttt{+10m} valid tap, \texttt{-20m} wrong tap / \texttt{0.75s} ice slip, \texttt{-30m} boulder stun) and emit $\sim$18Hz \texttt{player:move}; server validates via token-bucket anti-cheat and broadcasts \texttt{20Hz} \texttt{match:state}.\newline
+    4. First climbers to \texttt{500m} lock \texttt{finishTimeMs} (\texttt{PLAYER\_FINISHED}) and wait at the summit (\texttt{300ms} finish retry if unacked) until all active climbers summit (\texttt{ALL\_FINISHED}) or timer expires (\texttt{TIME\_LIMIT}), triggering \texttt{match:finished}. &
+    \textbf{Key Parameters:}\newline
+    \textbullet\ \texttt{targetHeight = 500m}\newline
+    \textbullet\ \texttt{STEP\_HEIGHT = 10m}\newline
+    \textbullet\ \texttt{move}: $\sim$18Hz (\texttt{55ms})\newline
+    \textbullet\ \texttt{match:state}: \texttt{20Hz} (\texttt{50ms})\newline
+    \textbullet\ Anti-cheat: \texttt{60m} step / \texttt{80m} burst / \texttt{110m/s} refill \\ \hline
+    \textbf{Exception Flows \& Postconditions} &
+    \textbf{E1 (Leave During Countdown):} Server clears timers, reverts room to \texttt{WAITING}, and emits \texttt{COUNTDOWN\_ABORTED}.\newline
+    \textbf{E2 (Spoofed Upward Teleport):} Packet exceeding \texttt{60m} step or burst bucket is dropped (\texttt{UPWARD\_TELEPORT\_REJECTED}).\newline
+    \textbf{E3 (Trailing Climber Disconnects):} If all remaining active players are already \texttt{FINISHED}, server concludes \texttt{ALL\_FINISHED} immediately. &
+    \textbf{Postcondition:}\newline
+    Room enters \texttt{FINISHED} with authoritative rankings; each client saves its run to \texttt{local\_records}. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \uctablesetup
+  \caption{Use-Case Specification: UC-04 --- Play Offline Race vs.\ 3 AI Bots}
+  \label{tab:uc_04}
+  \begin{tabularx}{\textwidth}{|L{0.18\textwidth}|Y|L{0.28\textwidth}|}
+    \hline
+    \textbf{Use Case ID \& Name} & \textbf{UC-04: Play 100\% Offline Race vs.\ 3 Deterministic AI Bots} & \textbf{Priority:} Must-Have (\texttt{FR-10}) \\ \hline
+    \textbf{Primary Actor} & Player (Solo Climber, Online or Airplane Mode) & \textbf{Includes:} Mountain PRNG, Climb Validation, Save Record \\ \hline
+    \textbf{Trigger} & Player taps \texttt{OFFLINE} on \texttt{LobbyScreen}, configures \texttt{OfflineSetupModal}, and taps \emph{Start Climb}. & \textbf{Precondition:} Local SQLite initialized; zero network required. \\ \hline
+    \textbf{Main Success Flow} &
+    1. System builds local \texttt{RoomState} (\texttt{code: 'SOLO'}) with a fresh 32-bit \texttt{seed}, chosen climber color, \texttt{MatchSettings}, and 3 distinct-colored AI rivals (\texttt{FrostBot}, \texttt{CragHopper}, \texttt{PeakRunner}).\newline
+    2. After a local \texttt{3--2--1} countdown (\texttt{3 $\times$ 750ms}), \texttt{GameScreen} runs in \texttt{mode="OFFLINE"} on the shared \texttt{Mulberry32} 500m cliff.\newline
+    3. AI bots simulate realistic reaction cadences, boulder-caution pauses, icy slips, and occasional mistakes according to selected \texttt{EASY}, \texttt{MEDIUM}, or \texttt{HARD} presets.\newline
+    4. Upon reaching \texttt{500m}, player locks \texttt{finishTimeMs} and either watches remaining bots finish or taps \texttt{Skip Wait} (\texttt{TARGET\_REACHED}) to view \texttt{ResultsScreen}. &
+    \textbf{AI Difficulty Cadences:}\newline
+    \textbullet\ \texttt{EASY}: \texttt{0.38--0.64s}/tap\newline
+    \textbullet\ \texttt{MEDIUM}: \texttt{0.24--0.44s}/tap\newline
+    \textbullet\ \texttt{HARD}: \texttt{0.17--0.30s}/tap \\ \hline
+    \textbf{Exception Flows \& Postconditions} &
+    \textbf{E1 (Time Limit Expires):} When \texttt{elapsedMs >= timeLimitSec * 1000}, match concludes with \texttt{reason = 'TIME\_LIMIT'} and ranks unfinished climbers by altitude.\newline
+    \textbf{E2 (Mid-Climb Exit):} Tapping \emph{Exit} clears timers cleanly without saving an incomplete record. &
+    \textbf{Postcondition:}\newline
+    4-climber podium rendered on \texttt{ResultsScreen}; player's personal record persisted once to \texttt{local\_records}. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \uctablesetup
+  \caption{Use-Case Specification: UC-05 --- View Results, Podium \& Summit Logbook}
+  \label{tab:uc_05}
+  \begin{tabularx}{\textwidth}{|L{0.18\textwidth}|Y|L{0.28\textwidth}|}
+    \hline
+    \textbf{Use Case ID \& Name} & \textbf{UC-05: View Match Podium, Rematch \& SQLite Summit Logbook} & \textbf{Priority:} Must-Have (\texttt{FR-09}, \texttt{FR-11}) \\ \hline
+    \textbf{Primary Actor} & Player (Mobile Climber) & \textbf{Subsystem:} \texttt{ResultsScreen}, \texttt{OfflineRecordsView}, \texttt{db/scoreService.ts} \\ \hline
+    \textbf{Trigger} & Match reaches \texttt{FINISHED} phase, or player taps the right-dock Trophy button on \texttt{LobbyScreen}. & \textbf{Precondition:} SQLite \texttt{local\_records} table initialized. \\ \hline
+    \textbf{Main Success Flow} &
+    1. \texttt{ResultsScreen} displays \texttt{1ST--4TH} badges, climber avatars, points, altitude, and exact elapsed \texttt{finishTimeMs} (in seconds) for summit finishers or max altitude for partial climbs.\newline
+    2. \texttt{ResultsScreen} executes \texttt{saveLocalRecord()} guarded by \texttt{savedMatchKeyRef} and session-wide \texttt{persistedMatchKeys} (\texttt{playerId:roomCode:seed:startedAt}), saving \texttt{duration\_ms = 0} for non-finishers so partial runs never outrank completed climbs.\newline
+    3. Player may tap \emph{Play Again / Rematch} (\texttt{match:rematch} online or instant re-seed offline) or open the Home Trophy modal to inspect Top-10 personal bests via \texttt{getBestLocalRecords(10)}. &
+    \textbf{Leaderboard Sort Key:}\newline
+    \texttt{score DESC, height DESC, (duration\_ms <= 0) ASC, duration\_ms ASC, recorded\_at DESC} \\ \hline
+    \textbf{Exception Flows \& Postconditions} &
+    \textbf{E1 (Empty Logbook):} Displays localized empty state trophy badge (\emph{``No ascents recorded yet''}).\newline
+    \textbf{E2 (SQLite Query Failure):} Displays localized error banner with interactive \emph{Retry} button. &
+    \textbf{Postcondition:}\newline
+    Deduplicated personal ascent history is durable across app restarts; rematch resets room cleanly. \\ \hline
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \uctablesetup
+  \caption{Use-Case Specification: UC-06 --- Customize Climber, Match Rules \& App Settings}
+  \label{tab:uc_06}
+  \begin{tabularx}{\textwidth}{|L{0.18\textwidth}|Y|L{0.28\textwidth}|}
+    \hline
+    \textbf{Use Case ID \& Name} & \textbf{UC-06: Customize Climber Color, Match Rules, Language \& Tactile Settings} & \textbf{Priority:} Should-Have (\texttt{FR-04}, \texttt{FR-12}) \\ \hline
+    \textbf{Primary Actor} & Player (Host / Guest / Solo Climber) & \textbf{Subsystem:} \texttt{SettingsModal}, \texttt{db/preferencesService.ts}, \texttt{WaitingRoomScreen} \\ \hline
+    \textbf{Trigger} & Player opens \texttt{SettingsModal}, \texttt{HowToPlayModal}, \texttt{OfflineSetupModal}, or \texttt{WaitingRoomScreen} customization panels. & \textbf{Precondition:} SQLite \texttt{user\_preferences} singleton row initialized. \\ \hline
+    \textbf{Main Success Flow} &
+    1. Player selects one of 7 \texttt{CLIMBER\_COLORS} swatches (with live \texttt{ClimberAvatar} preview); selection persists to \texttt{user\_preferences.preferred\_color} and syncs via \texttt{player:select\_color} (\texttt{'COLOR\_CHANGED'}) in online lobbies.\newline
+    2. Host (online, verified via \texttt{playerId === hostId} on \texttt{room:update\_settings} $\to$ \texttt{'SETTINGS\_UPDATED'}) or solo player (offline) configures \texttt{enableBoulders} (\texttt{ON/OFF}), \texttt{enableIce} (\texttt{ON/OFF}), and \texttt{timeLimitSec} (\texttt{1m / 2m / 3m / 5m}), plus AI difficulty (\texttt{Easy / Medium / Hard} offline).\newline
+    3. In \texttt{SettingsModal}, toggling \emph{English} $\leftrightarrow$ \emph{Tiếng Việt}, \emph{Sound Effects}, or \emph{Haptics} updates \texttt{LanguageContext} and \texttt{SoundService} immediately and persists via \texttt{INSERT OR REPLACE INTO user\_preferences (id = 1, ...)}. &
+    \textbf{Persisted Preferences:}\newline
+    \textbullet\ \texttt{language}: \texttt{'en' | 'vi'}\newline
+    \textbullet\ \texttt{sound\_enabled}: \texttt{0 | 1}\newline
+    \textbullet\ \texttt{haptics\_enabled}: \texttt{0 | 1}\newline
+    \textbullet\ \texttt{preferred\_color}: Hex \\ \hline
+    \textbf{Exception Flows \& Postconditions} &
+    \textbf{E1 (Non-Host Edits Online Rules):} Rule chips are disabled read-only in Guest UI; spoofed packets return \texttt{UNAUTHORIZED\_NOT\_HOST}.\newline
+    \textbf{E2 (Out-of-Bounds Timer Packet):} \texttt{sanitizeMatchSettings()} clamps \texttt{timeLimitSec} strictly into $[60, 300]$ seconds. &
+    \textbf{Postcondition:}\newline
+    UI language, tactile feedback, climber color, and deterministic hazard toggles are active and persisted. \\ \hline
+  \end{tabularx}
+\end{table}
